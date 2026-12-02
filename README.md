@@ -2,7 +2,14 @@
 
 A first-words game in **European Portuguese** for a 2–3-year-old, in the spirit of Khan Academy Kids. Pipo the parrot says everything out loud, so nothing has to be read. Wrong taps are never punished: Pipo names what was touched and asks again.
 
-One self-contained file, `index.html`, with no external assets. The pictures are Apple emoji, and the voice is the device's own Portugal Portuguese voice.
+`index.html` plus `words.js` (every word and sentence) and `audio/`: each sentence recorded with Microsoft's natural Portugal Portuguese neural voice **Raquel** (via [edge-tts](https://github.com/rany2/edge-tts)), so it plays offline. Anything without a recording falls back to the device's own Portuguese voice. The pictures are Apple emoji.
+
+After changing `words.js`, re-record what changed:
+
+```
+python3 -m venv tools/.venv && tools/.venv/bin/pip install edge-tts
+tools/.venv/bin/python tools/make_voice.py            # Raquel; --voice pt-PT-DuarteNeural for a male voice
+```
 
 ## Games
 

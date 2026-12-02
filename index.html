@@ -232,7 +232,8 @@ button { font: inherit; color: inherit; border: 0; background: none; padding: 0;
 <section class="screen" id="settings">
   <div class="panel">
     <h2>For grown-ups</h2>
-    <label>Voice <select id="set-voice"></select></label>
+    <label>Natural voice (recorded) <input type="checkbox" id="set-natural"></label>
+    <label>Backup device voice <select id="set-voice"></select></label>
     <label>Say the English word too <input type="checkbox" id="set-english"></label>
     <label>Speech speed
       <select id="set-rate"><option value="0.7">Slow</option><option value="0.82">Gentle</option><option value="0.95">Normal</option></select>
@@ -249,86 +250,13 @@ button { font: inherit; color: inherit; border: 0; background: none; padding: 0;
 
 <canvas id="confetti"></canvas>
 
+<script src="words.js"></script>
 <script>
 // Palavrinhas: a first-words game in European Portuguese for a toddler.
-// Everything the child needs is spoken (Web Speech, Portugal voice); nothing has to be read.
+// Everything the child needs is spoken, so nothing has to be read. The words and sentences live in
+// words.js; recordings of them (audio/, made with tools/make_voice.py) play when they exist.
 
-// ---------- Words ----------
-// g: grammatical gender (m/f), pl: plural for counting, plural: the word itself is plural.
-const CATEGORIES = [
-  { id: 'animais', name: 'Animais', icon: '🐶', items: [
-    { e: '🐶', pt: 'cão', g: 'm', pl: 'cães', en: 'dog', sound: 'Ão, ão!' },
-    { e: '🐱', pt: 'gato', g: 'm', pl: 'gatos', en: 'cat', sound: 'Miau!' },
-    { e: '🐮', pt: 'vaca', g: 'f', pl: 'vacas', en: 'cow', sound: 'Muuu!' },
-    { e: '🦆', pt: 'pato', g: 'm', pl: 'patos', en: 'duck', sound: 'Quá, quá!' },
-    { e: '🐷', pt: 'porco', g: 'm', pl: 'porcos', en: 'pig', sound: 'Oinc, oinc!' },
-    { e: '🐴', pt: 'cavalo', g: 'm', pl: 'cavalos', en: 'horse', sound: 'Hiii!' },
-    { e: '🐑', pt: 'ovelha', g: 'f', pl: 'ovelhas', en: 'sheep', sound: 'Méééé!' },
-    { e: '🐔', pt: 'galinha', g: 'f', pl: 'galinhas', en: 'hen', sound: 'Có, có, có!' },
-    { e: '🐟', pt: 'peixe', g: 'm', pl: 'peixes', en: 'fish' },
-    { e: '🐦', pt: 'pássaro', g: 'm', pl: 'pássaros', en: 'bird', sound: 'Piu, piu!' },
-    { e: '🦁', pt: 'leão', g: 'm', en: 'lion', sound: 'Rrroar!' },
-    { e: '🐘', pt: 'elefante', g: 'm', en: 'elephant' },
-  ]},
-  { id: 'comida', name: 'Comida', icon: '🍎', items: [
-    { e: '🍎', pt: 'maçã', g: 'f', pl: 'maçãs', en: 'apple' },
-    { e: '🍌', pt: 'banana', g: 'f', pl: 'bananas', en: 'banana' },
-    { e: '🍓', pt: 'morango', g: 'm', pl: 'morangos', en: 'strawberry' },
-    { e: '🍊', pt: 'laranja', g: 'f', pl: 'laranjas', en: 'orange' },
-    { e: '🍞', pt: 'pão', g: 'm', en: 'bread' },
-    { e: '🥛', pt: 'leite', g: 'm', en: 'milk' },
-    { e: '💧', pt: 'água', g: 'f', en: 'water' },
-    { e: '🍰', pt: 'bolo', g: 'm', pl: 'bolos', en: 'cake' },
-    { e: '🧀', pt: 'queijo', g: 'm', en: 'cheese' },
-    { e: '🥚', pt: 'ovo', g: 'm', pl: 'ovos', en: 'egg' },
-  ]},
-  { id: 'transportes', name: 'Transportes', icon: '🚗', items: [
-    { e: '🚗', pt: 'carro', g: 'm', pl: 'carros', en: 'car', sound: 'Pi, pi!' },
-    { e: '🚌', pt: 'autocarro', g: 'm', en: 'bus' },
-    { e: '🚂', pt: 'comboio', g: 'm', en: 'train', sound: 'Pouca-terra, pouca-terra!' },
-    { e: '✈️', pt: 'avião', g: 'm', en: 'plane' },
-    { e: '⛵', pt: 'barco', g: 'm', pl: 'barcos', en: 'boat' },
-    { e: '🚲', pt: 'bicicleta', g: 'f', en: 'bike' },
-    { e: '🏍️', pt: 'mota', g: 'f', en: 'motorbike', sound: 'Vrum, vrum!' },
-    { e: '🚚', pt: 'camião', g: 'm', en: 'truck' },
-  ]},
-  { id: 'familia', name: 'Família', icon: '👪', items: [
-    { e: '👩', pt: 'mãe', g: 'f', en: 'mummy' },
-    { e: '👨', pt: 'pai', g: 'm', en: 'daddy' },
-    { e: '👵', pt: 'avó', g: 'f', en: 'grandma' },
-    { e: '👴', pt: 'avô', g: 'm', en: 'grandpa' },
-    { e: '👶', pt: 'bebé', g: 'm', en: 'baby' },
-  ]},
-  { id: 'corpo', name: 'O meu corpo', icon: '👀', items: [
-    { e: '👀', pt: 'olhos', g: 'm', plural: true, en: 'eyes' },
-    { e: '👃', pt: 'nariz', g: 'm', en: 'nose' },
-    { e: '👄', pt: 'boca', g: 'f', en: 'mouth' },
-    { e: '👂', pt: 'orelha', g: 'f', en: 'ear' },
-    { e: '✋', pt: 'mão', g: 'f', en: 'hand' },
-    { e: '🦶', pt: 'pé', g: 'm', en: 'foot' },
-    { e: '🦷', pt: 'dente', g: 'm', en: 'tooth' },
-  ]},
-  { id: 'cores', name: 'Cores', icon: '🌈', exploreOnly: true, items: [] },
-];
-const COLOURS = [
-  { pt: 'vermelho', en: 'red', c: '#ef4444' },
-  { pt: 'azul', en: 'blue', c: '#3b82f6' },
-  { pt: 'amarelo', en: 'yellow', c: '#facc15' },
-  { pt: 'verde', en: 'green', c: '#22c55e' },
-  { pt: 'laranja', en: 'orange', c: '#fb923c' },
-  { pt: 'roxo', en: 'purple', c: '#a855f7' },
-  { pt: 'cor-de-rosa', en: 'pink', c: '#f472b6' },
-  { pt: 'castanho', en: 'brown', c: '#a16207' },
-];
-CATEGORIES.find(c => c.id === 'cores').items = COLOURS.map(c => ({ ...c, g: 'm', colour: true }));
-
-const PRAISE = ['Muito bem!', 'Boa!', 'Fantástico!', 'Excelente!', 'Isso mesmo!', 'Que bom!'];
-const NUM = { m: ['um', 'dois', 'três', 'quatro', 'cinco'], f: ['uma', 'duas', 'três', 'quatro', 'cinco'] };
-const STICKERS = ['🦄', '🌈', '🚀', '🐬', '🦋', '🌻', '🍦', '⭐', '🎈', '🐢', '🦊', '🐙', '🍭', '🧸', '🐞', '🐳', '🦒', '🐼', '🎨', '🌙', '🦖', '🍉', '🚁', '🎂'];
 const ROUND = 4;
-
-const article = it => it.plural ? (it.g === 'f' ? 'as' : 'os') : (it.g === 'f' ? 'a' : 'o');
-const withArticle = it => `${article(it)} ${it.pt}`;
 const pick = arr => arr[Math.floor(Math.random() * arr.length)];
 const shuffle = arr => arr.map(v => [Math.random(), v]).sort((a, b) => a[0] - b[0]).map(p => p[1]);
 const $ = (sel, root = document) => root.querySelector(sel);
@@ -343,63 +271,9 @@ const store = {
   },
 };
 const state = {
-  saved: Object.assign({ stickers: [], english: false, rate: 0.82, countMax: 3, voiceURI: null }, store.load()),
+  saved: Object.assign({ stickers: [], english: false, rate: 0.82, countMax: 3, voiceURI: null, natural: true }, store.load()),
   screen: 'start', mode: null, category: null, round: null, idleTimer: 0,
 };
-
-// ---------- Voice ----------
-let voices = [];
-function loadVoices() {
-  voices = 'speechSynthesis' in window ? speechSynthesis.getVoices() : [];
-  fillVoiceSelect();
-}
-const isPT = v => /^pt[-_]PT/i.test(v.lang);
-function ptVoice() {
-  const chosen = voices.find(v => v.voiceURI === state.saved.voiceURI);
-  if (chosen) return chosen;
-  const pt = voices.filter(isPT);
-  // Prefer the enhanced/premium Portugal voices when the parent has downloaded them.
-  return pt.find(v => /enhanced|premium|melhorad/i.test(v.name)) || pt[0] || voices.find(v => /^pt/i.test(v.lang)) || null;
-}
-const enVoice = () => voices.find(v => /^en[-_]GB/i.test(v.lang)) || voices.find(v => /^en/i.test(v.lang)) || null;
-
-let speakToken = 0;
-const mascots = () => document.querySelectorAll('.screen.active .mascot');
-function speakOne(text, lang) {
-  return new Promise(resolve => {
-    if (!('speechSynthesis' in window)) return setTimeout(resolve, 400);
-    const u = new SpeechSynthesisUtterance(text);
-    const v = lang === 'en' ? enVoice() : ptVoice();
-    if (v) u.voice = v;
-    u.lang = v ? v.lang : (lang === 'en' ? 'en-GB' : 'pt-PT');
-    u.rate = Number(state.saved.rate);
-    u.pitch = 1.15;
-    let done = false;
-    const finish = () => {
-      if (done) return;
-      done = true;
-      mascots().forEach(m => m.classList.remove('talking'));
-      resolve();
-    };
-    u.onend = finish;
-    u.onerror = finish;
-    // iOS sometimes never fires onend; don't let a round hang on it.
-    setTimeout(finish, 1200 + text.length * 110 / Number(state.saved.rate));
-    mascots().forEach(m => m.classList.add('talking'));
-    speechSynthesis.speak(u);
-  });
-}
-// Say one or more phrases in order. A new call interrupts whatever is still being said.
-function say(...phrases) {
-  const token = ++speakToken;
-  if ('speechSynthesis' in window) speechSynthesis.cancel();
-  return phrases.filter(Boolean).reduce((p, phrase) => p.then(() => {
-    if (token !== speakToken) return;
-    const [text, lang] = Array.isArray(phrase) ? phrase : [phrase, 'pt'];
-    return speakOne(text, lang);
-  }), Promise.resolve());
-}
-const english = it => state.saved.english && it.en ? [it.en, 'en'] : null;
 
 // ---------- Sounds (synthesised, no files) ----------
 let audio = null;
@@ -418,6 +292,100 @@ const sfx = {
   soft: () => tone(220, 0, .25, 'sine', .1),
   pop: () => { tone(900, 0, .08, 'square', .08); tone(300, .03, .15, 'triangle', .12); },
 };
+
+// ---------- Voice ----------
+// Recorded sentences (a natural Edge voice) play first. Anything without a recording falls back
+// to the device's own Portuguese voice.
+let manifest = {};
+const decoded = new Map();
+const PLAYBACK = { 0.7: 0.9, 0.82: 1, 0.95: 1.1 };
+function loadManifest() {
+  return fetch('audio/manifest.json')
+    .then(r => (r.ok ? r.json() : {}))
+    .then(m => { manifest = m; fillVoiceSelect(); })
+    .catch(() => {});
+}
+function recording(text, lang) {
+  const file = manifest[`${lang}:${text}`];
+  if (!file || !audio || !state.saved.natural) return Promise.resolve(null);
+  if (!decoded.has(file)) {
+    decoded.set(file, fetch(`audio/${file}`)
+      .then(r => r.arrayBuffer())
+      .then(buf => new Promise((res, rej) => audio.decodeAudioData(buf, res, rej)))
+      .catch(() => { decoded.delete(file); return null; }));
+  }
+  return decoded.get(file);
+}
+let playing = null;
+function playRecording(buffer) {
+  return new Promise(resolve => {
+    const src = audio.createBufferSource();
+    src.buffer = buffer;
+    src.playbackRate.value = PLAYBACK[state.saved.rate] || 1;
+    src.connect(audio.destination);
+    src.onended = () => { if (playing === src) playing = null; resolve(); };
+    playing = src;
+    src.start();
+  });
+}
+
+let voices = [];
+function loadVoices() {
+  voices = 'speechSynthesis' in window ? speechSynthesis.getVoices() : [];
+  fillVoiceSelect();
+}
+const isPT = v => /^pt[-_]PT/i.test(v.lang);
+function ptVoice() {
+  const chosen = voices.find(v => v.voiceURI === state.saved.voiceURI);
+  if (chosen) return chosen;
+  const pt = voices.filter(isPT);
+  // Prefer the enhanced/premium Portugal voices when the parent has downloaded them.
+  return pt.find(v => /enhanced|premium|melhorad/i.test(v.name)) || pt[0] || voices.find(v => /^pt/i.test(v.lang)) || null;
+}
+const enVoice = () => voices.find(v => /^en[-_]GB/i.test(v.lang)) || voices.find(v => /^en/i.test(v.lang)) || null;
+function deviceSpeak(text, lang) {
+  return new Promise(resolve => {
+    if (!('speechSynthesis' in window)) return setTimeout(resolve, 400);
+    const u = new SpeechSynthesisUtterance(text);
+    const v = lang === 'en' ? enVoice() : ptVoice();
+    if (v) u.voice = v;
+    u.lang = v ? v.lang : (lang === 'en' ? 'en-GB' : 'pt-PT');
+    u.rate = Number(state.saved.rate);
+    u.pitch = 1.15;
+    let done = false;
+    const finish = () => { if (!done) { done = true; resolve(); } };
+    u.onend = finish;
+    u.onerror = finish;
+    // iOS sometimes never fires onend; don't let a round hang on it.
+    setTimeout(finish, 1200 + text.length * 110 / Number(state.saved.rate));
+    speechSynthesis.speak(u);
+  });
+}
+
+const talk = on => document.querySelectorAll('.screen.active .mascot').forEach(m => m.classList.toggle('talking', on));
+let speakToken = 0;
+async function speakOne(text, lang, token) {
+  const rec = await recording(text, lang);
+  if (token !== speakToken) return;
+  talk(true);
+  try {
+    if (rec) await playRecording(rec); else await deviceSpeak(text, lang);
+  } finally {
+    talk(false);
+  }
+}
+// Say one or more sentences in order. A new call interrupts whatever is still being said.
+function say(...phrases) {
+  const token = ++speakToken;
+  if (playing) { try { playing.stop(); } catch { /* already finished */ } playing = null; }
+  if ('speechSynthesis' in window) speechSynthesis.cancel();
+  return phrases.filter(Boolean).reduce((p, phrase) => p.then(() => {
+    if (token !== speakToken) return;
+    const [text, lang] = Array.isArray(phrase) ? phrase : [phrase, 'pt'];
+    return speakOne(text, lang, token);
+  }), Promise.resolve());
+}
+const english = it => state.saved.english && it.en ? [it.en, 'en'] : null;
 
 // ---------- Confetti ----------
 const cv = $('#confetti'), cx = cv.getContext('2d');
@@ -452,7 +420,7 @@ function show(id) {
 function home() {
   state.mode = null;
   show('menu');
-  say(pick(['Vamos brincar?', 'O que queres fazer?']));
+  say(pick([SAY.play, SAY.what]));
 }
 document.querySelectorAll('.home').forEach(b => b.addEventListener('click', () => { sfx.tap(); home(); }));
 $('#explore .back').addEventListener('click', () => { sfx.tap(); openCategories('explore'); });
@@ -470,7 +438,6 @@ function progressBar(screenId, done) {
 function bounce(el) { el.classList.remove('bounce'); void el.offsetWidth; el.classList.add('bounce'); }
 
 // ---------- Menu ----------
-const MENU_WORDS = { explore: 'Explorar', find: 'Onde está?', balloons: 'Balões', count: 'Vamos contar!', book: 'A tua caderneta' };
 document.querySelectorAll('#menu [data-go]').forEach(tile => tile.addEventListener('click', () => {
   sfx.tap(); bounce(tile);
   const go = tile.dataset.go;
@@ -498,7 +465,7 @@ function openCategories(mode) {
     box.append(t);
   }
   show('categories');
-  say(mode === 'explore' ? 'Escolhe!' : 'Onde está? Escolhe!');
+  say(mode === 'explore' ? SAY.choose : SAY.chooseFind);
 }
 
 // ---------- Explorar: tap a picture, hear its name ----------
@@ -512,9 +479,7 @@ function openExplore(cat) {
     t.innerHTML = `${pic}<span class="label">${it.pt}</span>`;
     t.addEventListener('click', () => {
       sfx.tap(); bounce(t);
-      const name = it.colour ? it.pt : withArticle(it);
-      const sound = it.sound ? `${it.plural ? 'Fazem' : 'Faz'} ${it.sound}` : null;
-      say(name, english(it), sound);
+      say(SAY.name(it), english(it), SAY.sound(it));
     });
     box.append(t);
   }
@@ -529,7 +494,6 @@ function startFind(cat) {
   progressBar('find', 0);
   nextFind();
 }
-function findQuestion(it) { return it.plural ? `Onde estão ${withArticle(it)}?` : `Onde está ${withArticle(it)}?`; }
 function nextFind() {
   const r = state.round;
   // Two choices to start, three once he's found a couple.
@@ -547,7 +511,7 @@ function nextFind() {
     b.addEventListener('click', () => answerFind(it, b));
     box.append(b);
   }
-  const ask = () => say(findQuestion(r.target));
+  const ask = () => say(SAY.where(r.target));
   ask();
   idle(ask);
 }
@@ -559,7 +523,7 @@ function answerFind(it, el) {
     clearTimeout(state.idleTimer);
     el.classList.add('right'); sfx.yay(); confetti();
     r.done++; progressBar('find', r.done);
-    say(pick(PRAISE), withArticle(it), english(it)).then(() => {
+    say(pick(PRAISE), SAY.name(it), english(it)).then(() => {
       r.busy = false;
       if (r.done >= ROUND) reward(); else nextFind();
     });
@@ -567,9 +531,8 @@ function answerFind(it, el) {
     // Not a mistake to punish: name what he touched, then ask again.
     el.classList.remove('wiggle'); void el.offsetWidth; el.classList.add('wiggle');
     sfx.soft();
-    const named = it.plural ? `Isso são ${withArticle(it)}!` : `Isso é ${withArticle(it)}!`;
-    say(named, findQuestion(r.target));
-    idle(() => say(findQuestion(r.target)));
+    say(SAY.thatIs(it), SAY.where(r.target));
+    idle(() => say(SAY.where(r.target)));
   }
 }
 
@@ -598,7 +561,7 @@ function nextBalloons() {
     sky.append(b);
   });
   $('#balloons .prompt').textContent = '';
-  const ask = () => say(`Rebenta o balão ${r.target.pt}!`);
+  const ask = () => say(SAY.popAsk(r.target));
   ask();
   idle(ask);
 }
@@ -611,13 +574,13 @@ function popBalloon(col, el) {
     clearTimeout(state.idleTimer);
     sfx.yay(); confetti();
     r.done++; progressBar('balloons', r.done);
-    say(pick(PRAISE), `O balão ${col.pt}!`, english(col)).then(() => {
+    say(pick(PRAISE), SAY.popRight(col), english(col)).then(() => {
       r.busy = false;
       if (r.done >= ROUND) reward(); else nextBalloons();
     });
   } else {
-    say(`${col.pt[0].toUpperCase()}${col.pt.slice(1)}!`, `Rebenta o balão ${r.target.pt}!`);
-    idle(() => say(`Rebenta o balão ${r.target.pt}!`));
+    say(SAY.colour(col), SAY.popAsk(r.target));
+    idle(() => say(SAY.popAsk(r.target)));
   }
 }
 
@@ -645,28 +608,27 @@ function nextCount() {
     field.append(t);
   }
   $('#count .prompt').textContent = '';
-  const ask = () => say(`Vamos contar ${r.item.g === 'f' ? 'as' : 'os'} ${r.item.pl}!`, 'Toca em cada um!');
-  ask();
-  idle(() => say('Toca!'));
+  say(SAY.countAsk(r.item), SAY.tapEach);
+  idle(() => say(SAY.tap));
 }
 function countOne(el) {
   const r = state.round;
   if (el.classList.contains('counted') || r.busy) return;
   el.classList.add('counted');
   sfx.tap();
-  const word = NUM[r.item.g][r.counted];
+  const word = SAY.number(r.item, r.counted);
   r.counted++;
   el.insertAdjacentHTML('beforeend', `<span class="num">${r.counted}</span>`);
   if (r.counted < r.n) {
     say(word);
-    idle(() => say('Toca!'));
+    idle(() => say(SAY.tap));
     return;
   }
   r.busy = true;
   clearTimeout(state.idleTimer);
   sfx.yay(); confetti();
   r.done++; progressBar('count', r.done);
-  say(word, `São ${NUM[r.item.g][r.n - 1]} ${r.item.pl}!`, pick(PRAISE)).then(() => {
+  say(word, SAY.countTotal(r.item, r.n), pick(PRAISE)).then(() => {
     r.busy = false;
     if (r.done >= ROUND) reward(); else nextCount();
   });
@@ -681,7 +643,7 @@ function reward() {
   $('#reward .sticker').textContent = s;
   show('reward');
   sfx.yay(); confetti();
-  say('Ganhaste um autocolante!', pick(['Fantástico!', 'Muito bem!']));
+  say(SAY.sticker, pick(['Fantástico!', 'Muito bem!']));
 }
 $('#reward-ok').addEventListener('click', () => { sfx.tap(); home(); });
 
@@ -692,8 +654,7 @@ function openBook() {
     : '<div class="tile empty">?</div>').join('');
   box.querySelectorAll('[data-s]').forEach(t => t.addEventListener('click', () => { sfx.tap(); bounce(t); }));
   show('book');
-  const n = state.saved.stickers.length;
-  say(n ? `Tens ${n === 1 ? 'um autocolante' : `${n} autocolantes`}!` : 'A tua caderneta. Vamos ganhar autocolantes!');
+  say(SAY.book(state.saved.stickers.length));
 }
 
 // ---------- Grown-ups: hold the gear for 2 seconds ----------
@@ -710,33 +671,37 @@ gear.addEventListener('pointerdown', startHold);
 
 function fillVoiceSelect() {
   const sel = $('#set-voice');
-  if (!sel) return;
   const pt = voices.filter(v => /^pt/i.test(v.lang));
   sel.innerHTML = pt.length
     ? pt.map(v => `<option value="${v.voiceURI}">${v.name} (${v.lang})</option>`).join('')
     : '<option value="">No Portuguese voice found</option>';
   const current = ptVoice();
   if (current) sel.value = current.voiceURI;
+  const recorded = Object.keys(manifest).length > 0;
   const hasPortugal = voices.some(isPT);
-  const note = hasPortugal ? '' :
-    'No Portugal Portuguese voice on this device, so words may sound Brazilian. On iPhone: Settings → Accessibility → Spoken Content → Voices → Portuguese → Portugal → download "Joana (Enhanced)".';
+  const note = recorded
+    ? `Natural voice: ${Object.keys(manifest).length} recorded sentences. The device voice only covers anything missing.`
+    : hasPortugal ? '' :
+      'No recordings and no Portugal Portuguese voice on this device, so words may sound Brazilian. On iPhone: Settings → Accessibility → Spoken Content → Voices → Portuguese → Portugal → download "Joana (Enhanced)".';
   $('#set-voice-note').textContent = note;
   const startNote = $('#voice-note');
-  startNote.hidden = !note;
-  startNote.textContent = note;
+  startNote.hidden = recorded || hasPortugal;
+  startNote.textContent = startNote.hidden ? '' : note;
 }
 function openSettings() {
   fillVoiceSelect();
+  $('#set-natural').checked = state.saved.natural;
   $('#set-english').checked = state.saved.english;
   $('#set-rate').value = String(state.saved.rate);
   $('#set-max').value = String(state.saved.countMax);
   $('#settings').classList.add('active');
 }
+$('#set-natural').addEventListener('change', e => { state.saved.natural = e.target.checked; store.save(); });
 $('#set-voice').addEventListener('change', e => { state.saved.voiceURI = e.target.value || null; store.save(); });
 $('#set-english').addEventListener('change', e => { state.saved.english = e.target.checked; store.save(); });
 $('#set-rate').addEventListener('change', e => { state.saved.rate = Number(e.target.value); store.save(); });
 $('#set-max').addEventListener('change', e => { state.saved.countMax = Number(e.target.value); store.save(); });
-$('#set-test').addEventListener('click', () => say('Olá! Eu sou o Pipo. O cão faz ão, ão!'));
+$('#set-test').addEventListener('click', () => say(SAY.test));
 $('#set-reset').addEventListener('click', () => {
   if (confirm('Clear all stickers from the sticker book?')) { state.saved.stickers = []; store.save(); }
 });
@@ -748,17 +713,18 @@ $('#play').addEventListener('click', () => {
   loadVoices();
   sfx.yay();
   show('menu');
-  say('Olá! Eu sou o Pipo.', 'Vamos brincar?');
+  say(SAY.hello, SAY.play);
 });
 
-// Voices arrive asynchronously on most browsers.
+// Voices and recordings arrive asynchronously.
 if ('speechSynthesis' in window) {
   loadVoices();
   speechSynthesis.addEventListener?.('voiceschanged', loadVoices);
 }
+loadManifest();
 
 // Handle for automated checks.
-window.__app = { state, CATEGORIES, COLOURS, show, openCategories, startFind, startBalloons, startCount, reward, openBook, openSettings };
+window.__app = { state, CATEGORIES, COLOURS, show, openCategories, startFind, startBalloons, startCount, reward, openBook, openSettings, say, manifest: () => manifest };
 </script>
 </body>
 </html>
