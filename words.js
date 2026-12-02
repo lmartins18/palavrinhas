@@ -88,6 +88,12 @@ const SAY = {
   tap: 'Toca!',
   sticker: 'Ganhaste um autocolante!',
   test: 'Olá! Eu sou o Pipo. O cão faz ão, ão!',
+  goWhere: 'Onde vamos brincar?',
+  tickle: 'Faz-me cócegas!',
+  dance: 'Vamos dançar!',
+  yum: 'Nham, nham!',
+  noThanks: 'Não, obrigado!',
+  hungry: 'Tenho fome!',
   name: it => it.colour ? it.pt : withArticle(it),
   sound: it => it.sound ? `${it.plural ? 'Fazem' : 'Faz'} ${it.sound}` : null,
   where: it => it.plural ? `Onde estão ${withArticle(it)}?` : `Onde está ${withArticle(it)}?`,
@@ -101,12 +107,26 @@ const SAY = {
   book: n => n ? `Tens ${n === 1 ? 'um autocolante' : `${n} autocolantes`}!` : 'A tua caderneta. Vamos ganhar autocolantes!',
 };
 
+// Scenes (scenes/*.js) register themselves here. Each one lists every sentence it can say in
+// `phrases`, as strings or [text, 'en'] pairs, so the recording script records them too. Words in
+// `words` ({pt, g, en, sound}) get their name, sound, "Onde está…?" and "Isso é…!" recorded.
+const SCENES = [];
+function registerScene(scene) { SCENES.push(scene); }
+
 // Everything that can be said, as [text, lang] pairs, for tools/make_voice.py.
 function allPhrases() {
   const out = new Map();
   const add = (text, lang = 'pt') => { if (text) out.set(`${lang}:${text}`, [text, lang]); };
-  [SAY.hello, SAY.play, SAY.what, SAY.choose, SAY.chooseFind, SAY.tapEach, SAY.tap, SAY.sticker, SAY.test, ...PRAISE]
-    .forEach(text => add(text));
+  Object.values(SAY).filter(v => typeof v === 'string').forEach(text => add(text));
+  PRAISE.forEach(text => add(text));
+  for (const scene of SCENES) {
+    add(scene.name);
+    if (scene.intro) scene.intro.forEach(p => Array.isArray(p) ? add(p[0], p[1]) : add(p));
+    for (const p of scene.phrases || []) Array.isArray(p) ? add(p[0], p[1]) : add(p);
+    for (const it of scene.words || []) {
+      add(SAY.name(it)); add(it.en, 'en'); add(SAY.sound(it)); add(SAY.where(it)); add(SAY.thatIs(it));
+    }
+  }
   for (const cat of CATEGORIES) {
     add(cat.name);
     for (const it of cat.items) {
