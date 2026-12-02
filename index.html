@@ -78,9 +78,9 @@ button { font: inherit; color: inherit; border: 0; background: none; padding: 0;
   padding: max(3vmin, env(safe-area-inset-top)) max(4vmin, env(safe-area-inset-right)) max(3vmin, env(safe-area-inset-bottom)) max(4vmin, env(safe-area-inset-left)); }
 #home .pipo-wrap { display: grid; place-items: center; }
 #home .pipo { width: min(36vw, 60vmin); cursor: pointer; }
-.portals { display: grid; grid-template-columns: repeat(2, 1fr); gap: 4vmin; justify-items: center; margin-top: 12vmin; }
+.portals { display: grid; grid-template-columns: repeat(2, 37vmin); gap: 5vmin 7vmin; justify-content: center; margin-top: 12vmin; }
 .portal {
-  width: min(100%, 37vmin); aspect-ratio: 1; border-radius: 50%; box-shadow: var(--shadow); display: flex; flex-direction: column;
+  width: 100%; aspect-ratio: 1; border-radius: 50%; box-shadow: var(--shadow); display: flex; flex-direction: column;
   align-items: center; justify-content: center; gap: .5vmin; transition: transform .12s;
 }
 .portal:active { transform: scale(.93); }
@@ -271,6 +271,7 @@ function startAudio() {
     audio.resume();
     if (!master) {
       master = audio.createGain(); master.connect(audio.destination);
+      if (navigator.webdriver) master.gain.value = 0; // automated checks stay silent
       noise = audio.createBuffer(1, audio.sampleRate, audio.sampleRate);
       const d = noise.getChannelData(0);
       for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
@@ -386,7 +387,8 @@ function ptVoice() {
 const enVoice = () => voices.find(v => /^en[-_]GB/i.test(v.lang)) || voices.find(v => /^en/i.test(v.lang)) || null;
 function deviceSpeak(text, lang) {
   return new Promise(resolve => {
-    if (!('speechSynthesis' in window)) return setTimeout(resolve, 400);
+    // The system voice ignores the browser's mute, so automated checks skip it.
+    if (!('speechSynthesis' in window) || navigator.webdriver) return setTimeout(resolve, 400);
     const u = new SpeechSynthesisUtterance(text);
     const v = lang === 'en' ? enVoice() : ptVoice();
     if (v) u.voice = v;
@@ -579,6 +581,7 @@ const api = {
     return el;
   },
   // Food (or anything) that can be dragged, or tapped then tapped again on whoever should get it.
+  // `sound` replaces the chomp, for things that aren't eaten (soap, a sponge).
   feeder: (opts) => feeding.setup(opts),
   celebrate,
   party,
@@ -646,7 +649,7 @@ const feeding = {
     food.el.style.transition = '';
     if (likes) {
       const gulp = food.el.animate([{ transform: 'scale(1)', opacity: 1 }, { transform: 'scale(0)', opacity: 0 }], { duration: 300, fill: 'forwards' });
-      sfx.chomp();
+      (this.opts.sound || sfx.chomp)();
       this.opts.onEat(food, eater);
       setTimeout(() => {
         food.el.style.transition = 'none';
