@@ -1,28 +1,54 @@
 # Palavrinhas
 
-A first-words play world in **European Portuguese** for a 2–3-year-old, in the spirit of Khan Academy Kids. There is nothing to read and nothing to get wrong: every place is full of things to poke, and each one reacts, moves and says its name. Pipo the parrot dances, giggles when tickled and now and then asks "Onde está o pato?". Three right answers earn a sticker for the caderneta.
+Portuguese for a 2–3-year-old, taught the way Dora teaches Spanish, with the look of Khan Academy Kids. Pipo the parrot guides a path of short adventures. Each one is a little story. Pipo asks for help (*"Ajudas-me?"*) and asks the map the way (*"Diz: Mapa!"*). Then he visits three places. At each place he teaches a few words and plays a game with them. On the way a fox tries to swipe something until your child shouts *"Raposa, não!"*. It ends with *"Conseguimos!"*, a dance and a sticker.
 
-## Places
+## How it teaches
 
-- **Quinta**: animals that jump, roll in the mud, gallop and swim, and say their names and sounds. Feed them from the tray (drag, or tap the food then the animal). The cow wants grass, and the cat says "Não, obrigado!" to a carrot. There's a rain cloud with a rainbow, a hen whose eggs hatch, a mouse in the barn and a tractor.
-- **Rua**: cars, buses, the fire engine, the train, planes and a traffic light that stops and starts the traffic.
-- **Cozinha**: friends at the table to feed, a fridge full of food, pots that play music and a cake to blow out.
-- **Banho**: bubbles to pop, a rubber duck and a xylophone that sings the colours.
+- **Hear it, say it, touch it.** Every new word appears on a big card. Pipo says it, says it again with the child (*"Diz comigo!"*), then cups his ear and waits for the child to say it out loud. After that the child taps it to make it move and make its sound.
+- **Use it straight away.** Games right after each word: *"Onde está a vaca?"*, stepping stones across a river, feeding friends at a picnic, popping balloons by colour, building a snowman's face, painting a rainbow, hide and seek, counting candles, riding the train. A wrong answer says what it is (*"Isso é o porco!"*) and asks again. If the child gets stuck, the answer glows.
+- **Do it with the body.** *"Bate palmas!"*, *"Bate os pés!"*, *"Toca no nariz!"*, *"Sopra as velas!"*
+- **Come back to it.** Every adventure starts by reviewing the words your child knows least well. Each adventure ends by saying all its new words again.
+- **English or only Portuguese.** By default Pipo explains in English and the things themselves are always in Portuguese, like Dora. A grown-up setting switches him to Portuguese only.
 
-The 💃 button starts a dance party, and the 🎵 button turns the background music off.
+## The adventures
+
+1. **O patinho perdido**: vaca, porco, ovelha, cavalo, pato (and counting ducks)
+2. **O piquenique**: maçã, banana, pão, leite, água, bolo
+3. **As cores do arco-íris**: vermelho, amarelo, azul, verde
+4. **O boneco de neve**: olhos, nariz, boca, mãos, pés
+5. **A festa de anos**: um, dois, três, quatro, cinco
+6. **Vamos visitar a avó**: carro, autocarro, comboio, bicicleta, barco, avião
+7. **Às escondidas**: mãe, pai, avó, avô, bebé
+8. **Boa noite, Pipo**: escova de dentes, dentes, cama, livro, lua, estrela
+
+They open one after another. The cards button on the map shows every word with up to three stars for how well your child knows it: tap a word to hear it, or press **Treinar** for a quick practice of the weakest words. The purple book is the sticker book.
 
 ## How it's built
 
-`index.html` holds the engine. `words.js` holds every word and sentence. Each place is a file in `scenes/` that calls `registerScene()` and builds itself with the engine's `api`: `thing`, `act`, `travel`, `feeder` and the others. `audio/` holds each sentence recorded with Microsoft's natural Portugal Portuguese neural voice **Raquel** (via [edge-tts](https://github.com/rany2/edge-tts)), so it plays offline. Anything without a recording falls back to the device's own Portuguese voice. The pictures are Apple emoji.
+- `lessons.js`: the curriculum. It holds the words, every line Pipo says (in English and Portuguese) and the adventures as data. Each adventure is three stops, and each stop is a list of steps: `meet`, `find`, `count`, `pop`, `give`, `build`, `paint`, `peek`, `ride` and `act`.
+- `adventure.js`: the map, the word collection and the engine that plays the adventures.
+- `art.js` and `art/*.js`: every picture, hand-drawn as SVG in one flat, rounded style. There are no emoji. To see them all on one page:
+  ```
+  ART_SIZE=200 node tools/art_sheet.mjs sheet.png            # or name files/ids: animals vaca
+  ```
+- `index.html`: the shared engine. It handles sound effects and music, Pipo and his voice, and the screens.
+- `words.js`: shared words and sentences.
+- `scenes/`: the old free-play scenes. They still use emoji, so they are not linked from the map until they are redrawn.
+- `audio/`: every sentence recorded with Microsoft's neural voices via [edge-tts](https://github.com/rany2/edge-tts), so it plays offline, served or opened straight from disk. Portuguese uses the Portugal voice **Raquel**. English uses **Ava Multilingual**, the newest and most conversational Edge voice. Both keep their natural pitch and speed. Anything without a recording falls back to the device's own voice, which sounds robotic, so re-record after changing any text.
 
-After changing `words.js` or a scene, re-record what changed:
+After changing `lessons.js` or `words.js`, re-record what changed:
 
 ```
 python3 -m venv tools/.venv && tools/.venv/bin/pip install edge-tts
-tools/.venv/bin/python tools/make_voice.py            # Raquel; --voice pt-PT-DuarteNeural for a male voice
+tools/.venv/bin/python tools/make_voice.py
 ```
 
-A scene lists every sentence it says in `phrases`, plus its new words in `words`, so the recordings always match the game.
+To play every adventure automatically and check for errors and missing recordings (needs Playwright):
+
+```
+python3 -m http.server 8766 &
+node tools/playtest.mjs /tmp/playtest          # or: 1 3 --pt --portrait
+```
 
 ## Playing on the iPhone (mirrored to the TV)
 
@@ -30,16 +56,19 @@ A scene lists every sentence it says in `phrases`, plus its new words in `words`
    ```
    python3 -m http.server 8766 --directory ~/Documents/projects/palavrinhas
    ```
-2. On the iPhone, open `http://<the Mac's IP>:8766` in Safari, then tap Share → Add to Home Screen. It opens full-screen from the icon.
+2. On the iPhone, open `http://<the Mac's name>.local:8766` in Safari (the name is under System Settings → General → Sharing), then tap Share → Add to Home Screen. It opens full-screen from the icon.
 3. Turn the phone sideways and mirror it to the TV. Sound plays through the TV.
+
+Progress is saved on the phone after every place in an adventure. Leave at any point and the adventure carries on from there next time. An adventure counts as done as soon as its last game is won. The phone keeps progress per address, and the Home Screen icon keeps its own progress apart from Safari. Always open the game the same way, and use the Mac's name rather than its IP address, which can change.
 
 ## For grown-ups
 
-Hold the ⚙️ on the home screen for 2 seconds to open the settings. You can:
+Hold the gear on the map for 2 seconds to open the settings. You can:
 
-- switch off the natural voice
-- pick the backup device voice
-- have it say the English word too
-- set the speech speed
+- choose how Pipo speaks: English while teaching Portuguese words, or only Portuguese
+- open every adventure
+- see your child's progress
+- switch off the natural voice, or pick the backup device voice
+- set the backup voice's speed
 - turn the music off
-- clear the sticker book
+- start the adventures again, or clear the sticker book

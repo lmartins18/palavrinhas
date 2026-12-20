@@ -14,6 +14,7 @@
 :root {
   --ink: #2d1b69;
   --shadow: 0 1.2vmin 0 rgba(45, 27, 105, .2);
+  --accent: #ffb800;
 }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 html, body { margin: 0; height: 100%; overflow: hidden; }
@@ -30,12 +31,17 @@ button { font: inherit; color: inherit; border: 0; background: none; padding: 0;
 .screen { position: fixed; inset: 0; display: none; }
 .screen.active { display: block; animation: fadein .35s ease; }
 @keyframes fadein { from { opacity: 0; } to { opacity: 1; } }
+@keyframes popin { from { transform: scale(0); } }
 
 .roundbtn {
   width: 13vmin; height: 13vmin; border-radius: 50%; background: #fff; box-shadow: var(--shadow);
   font-size: 7.5vmin; display: grid; place-items: center; transition: transform .1s;
 }
 .roundbtn:active { transform: translateY(.6vmin) scale(.95); }
+.pic { display: block; width: 100%; height: 100%; overflow: visible; }
+.roundbtn .pic { width: 64%; height: 64%; }
+.corner { position: absolute; z-index: 10; top: max(3vmin, env(safe-area-inset-top)); right: max(4vmin, env(safe-area-inset-right)); display: flex; gap: 2.5vmin; }
+.back { position: absolute; z-index: 10; top: max(3vmin, env(safe-area-inset-top)); left: max(4vmin, env(safe-area-inset-left)); }
 
 /* ---------- Pipo, the parrot ---------- */
 .pipo { display: block; overflow: visible; transform-origin: 50% 100%; animation: breathe 3s ease-in-out infinite; }
@@ -43,9 +49,10 @@ button { font: inherit; color: inherit; border: 0; background: none; padding: 0;
 .pipo .lid { transform-origin: 50% 0; transform: scaleY(0); animation: blink 4.6s infinite; }
 .pipo .jaw { transform-origin: 50% 0; }
 .pipo .wing { transform-origin: 50% 12%; }
-.pipo .head { transform-origin: 50% 90%; }
+.pipo .head { transform-origin: 50% 90%; transition: transform .3s; }
 .pipo.talking .jaw { animation: jaw .17s ease-in-out infinite alternate; }
 .pipo.talking .head { animation: nod .5s ease-in-out infinite alternate; }
+.pipo.listening .head { transform: rotate(-13deg); }
 .pipo.dancing { animation: dance .42s ease-in-out infinite alternate; }
 .pipo.dancing .wing-l { animation: flapL .21s ease-in-out infinite alternate; }
 .pipo.dancing .wing-r { animation: flapR .21s ease-in-out infinite alternate; }
@@ -61,7 +68,7 @@ button { font: inherit; color: inherit; border: 0; background: none; padding: 0;
 @keyframes flapR { to { transform: rotate(-28deg); } }
 @keyframes giggle { 20%, 60% { transform: rotate(-8deg) scale(1.05); } 40%, 80% { transform: rotate(8deg) scale(1.05); } }
 
-/* ---------- Start and home ---------- */
+/* ---------- Start ---------- */
 #start { display: none; }
 #start.active { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3vmin; }
 #start .pipo { width: 38vmin; }
@@ -74,6 +81,37 @@ button { font: inherit; color: inherit; border: 0; background: none; padding: 0;
 @keyframes pulse { 50% { transform: scale(1.06); } }
 #voice-note { font-size: 3vmin; max-width: 80vmin; text-align: center; opacity: .85; }
 
+/* ---------- The map of adventures ---------- */
+#map { background: linear-gradient(#5db8ff, #cdeeff 60%); }
+#map .scroller { position: absolute; inset: 0; overflow-x: auto; overflow-y: hidden; touch-action: pan-x; scrollbar-width: none; }
+#map .scroller::-webkit-scrollbar { display: none; }
+#map .world { position: relative; height: 100%; }
+#map .land { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+#map .deco { position: absolute; translate: -50% -91%; pointer-events: none; }
+.drift { animation: drift 9s ease-in-out infinite alternate; }
+@keyframes drift { to { transform: translateX(6vmin); } }
+.map-title { position: absolute; z-index: 10; top: max(3vmin, env(safe-area-inset-top)); left: max(4vmin, env(safe-area-inset-left));
+  margin: 0; font-size: 6vmin; padding: 1.4vmin 4vmin; border-radius: 99vmin; background: rgba(255, 255, 255, .85); box-shadow: var(--shadow); }
+.node {
+  position: absolute; translate: -50% -50%; width: 23vmin; height: 23vmin; border-radius: 50%; background: #fff;
+  border: 1.4vmin solid var(--c); box-shadow: 0 1.5vmin 0 rgba(45, 27, 105, .25); display: grid; place-items: center;
+}
+.node > .pic { width: 78%; height: 78%; }
+.node .label { position: absolute; top: calc(100% + 2.6vmin); left: 50%; translate: -50% 0; font-size: 3.6vmin; font-weight: 800; white-space: nowrap;
+  background: #fff; padding: .8vmin 2.4vmin; border-radius: 99vmin; box-shadow: 0 .7vmin 0 rgba(45, 27, 105, .15); }
+.node .n { position: absolute; left: -1.8vmin; top: -1.8vmin; width: 7.5vmin; height: 7.5vmin; border-radius: 50%; background: var(--c); color: #fff;
+  font-size: 4.2vmin; font-weight: 900; display: grid; place-items: center; box-shadow: 0 .6vmin 0 rgba(0, 0, 0, .15); }
+.node .badge { position: absolute; right: -2.4vmin; bottom: -1.4vmin; width: 8vmin; height: 8vmin; }
+.node.locked { background: #ece8f5; border-color: #c9c2dc; }
+.node.locked > .pic { filter: grayscale(1); opacity: .4; }
+.node.locked .n { background: #b3aacb; }
+.node.next { animation: nodepulse 1.3s ease-in-out infinite; }
+.node:active { scale: .94; }
+@keyframes nodepulse { 50% { scale: 1.1; box-shadow: 0 1.5vmin 0 rgba(45, 27, 105, .25), 0 0 0 2.4vmin rgba(255, 255, 255, .75); } }
+.map-pipo { position: absolute; width: 17vmin; translate: -50% -100%; z-index: 5; transition: left 1.6s ease-in-out, top 1.6s ease-in-out; }
+.map-pipo .pipo { width: 100%; }
+
+/* ---------- Free play: the portals to the scenes ---------- */
 #home.active { display: grid; grid-template-columns: 42% 1fr; align-items: center;
   padding: max(3vmin, env(safe-area-inset-top)) max(4vmin, env(safe-area-inset-right)) max(3vmin, env(safe-area-inset-bottom)) max(4vmin, env(safe-area-inset-left)); }
 #home .pipo-wrap { display: grid; place-items: center; }
@@ -87,7 +125,6 @@ button { font: inherit; color: inherit; border: 0; background: none; padding: 0;
 .portal .pic { font-size: 15vmin; line-height: 1; }
 .portal .label { font-size: 4.4vmin; font-weight: 800; }
 .portal.wiggle { animation: giggle .6s ease; }
-#home .corner { position: absolute; top: max(3vmin, env(safe-area-inset-top)); right: max(4vmin, env(safe-area-inset-right)); display: flex; gap: 3vmin; }
 
 /* ---------- Scene stage ---------- */
 #stage { position: absolute; inset: 0; overflow: hidden; z-index: 0; }
@@ -108,6 +145,7 @@ button { font: inherit; color: inherit; border: 0; background: none; padding: 0;
 .thing.partying { animation: party-bop .4s ease-in-out infinite alternate; }
 @keyframes party-bop { from { transform: translateY(0) rotate(-6deg); } to { transform: translateY(-12%) rotate(6deg); } }
 .particle { position: absolute; translate: -50% -50%; pointer-events: none; line-height: 1; }
+.particle .pic { width: 100%; height: 100%; }
 .balloon { position: absolute; translate: -50% -50%; z-index: 85; width: 15vmin; animation: sway 2.4s ease-in-out infinite; }
 .balloon svg { display: block; width: 100%; filter: drop-shadow(0 .8vmin 0 rgba(0, 0, 0, .15)); }
 
@@ -125,7 +163,7 @@ button { font: inherit; color: inherit; border: 0; background: none; padding: 0;
 #scene .pipo-corner .pipo :is(path, ellipse, circle, rect) { pointer-events: visiblePainted; }
 #scene .pipo-corner { position: absolute; z-index: 90; pointer-events: none; left: max(2vmin, env(safe-area-inset-left)); bottom: max(1vmin, env(safe-area-inset-bottom)); width: 22vmin; cursor: pointer; }
 
-#disco { position: absolute; inset: 0; z-index: 80; pointer-events: none; opacity: 0; transition: opacity .4s; mix-blend-mode: screen;
+.disco { position: absolute; inset: 0; z-index: 80; pointer-events: none; opacity: 0; transition: opacity .4s; mix-blend-mode: screen;
   background:
     radial-gradient(circle at 20% 30%, rgba(255, 45, 85, .8), transparent 30%),
     radial-gradient(circle at 75% 25%, rgba(10, 132, 255, .8), transparent 30%),
@@ -133,36 +171,179 @@ button { font: inherit; color: inherit; border: 0; background: none; padding: 0;
     radial-gradient(circle at 85% 80%, rgba(52, 199, 89, .7), transparent 28%),
     radial-gradient(circle at 10% 85%, rgba(191, 90, 242, .7), transparent 28%);
   background-size: 200% 200%; }
-#disco.on { opacity: 1; animation: disco 1.6s linear infinite, lights 3.2s ease-in-out infinite alternate; }
+.disco.on { opacity: 1; animation: disco 1.6s linear infinite, lights 3.2s ease-in-out infinite alternate; }
 @keyframes disco { to { filter: hue-rotate(360deg); } }
 @keyframes lights { from { background-position: 0 0; } to { background-position: 100% 100%; } }
 
-#prize { position: absolute; inset: 0; z-index: 120; display: none; flex-direction: column; align-items: center; justify-content: center;
+.prize { position: absolute; inset: 0; z-index: 120; display: none; flex-direction: column; align-items: center; justify-content: center;
   gap: 2vmin; background: rgba(45, 27, 105, .45); }
-#prize.on { display: flex; }
-#prize .sticker { font-size: 38vmin; animation: reveal 1s cubic-bezier(.2, 1.6, .4, 1); }
-#prize h2 { margin: 0; font-size: 7vmin; color: #fff; text-shadow: 0 .6vmin 0 rgba(0, 0, 0, .25); }
+.prize.on { display: flex; }
+.prize .sticker { font-size: 38vmin; line-height: 1.1; animation: reveal 1s cubic-bezier(.2, 1.6, .4, 1); }
+.prize .sticker .pic { width: 50vmin; height: 50vmin; padding: 5vmin; background: #fff; border-radius: 50%; box-shadow: 0 2vmin 0 rgba(0, 0, 0, .2); }
+.prize h2 { margin: 0; font-size: 7vmin; color: #fff; text-shadow: 0 .6vmin 0 rgba(0, 0, 0, .25); }
 @keyframes reveal { from { transform: scale(0) rotate(-40deg); } to { transform: none; } }
+
+/* ---------- Adventures ---------- */
+#adv { overflow: hidden; background: #8fd3ff; }
+.adv-world { position: absolute; inset: 0; overflow: hidden; }
+.world-layer { position: absolute; inset: 0; }
+.world-layer > svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.decor { position: absolute; translate: -50% -91%; pointer-events: none; }
+.decor.fall { animation: fall 7s linear infinite; }
+@keyframes fall { from { transform: translateY(-40vh) rotate(0); } to { transform: translateY(70vh) rotate(200deg); } }
+.decor.twinkle { animation: twinkle 1.8s ease-in-out infinite; }
+@keyframes twinkle { 50% { opacity: .25; transform: scale(.7); } }
+.adv-actors, .adv-fx { position: absolute; inset: 0; pointer-events: none; }
+.adv-actors { z-index: 40; }
+.adv-fx { z-index: 95; }
+.adv-actors > * { pointer-events: auto; }
+.actor { position: absolute; translate: -50% -50%; line-height: 1; filter: drop-shadow(0 .8vmin 0 rgba(0, 0, 0, .15)); }
+.actor .badge { position: absolute; right: -14%; top: -14%; font-size: .34em; width: 1.5em; height: 1.5em; border-radius: 50%; display: grid; place-items: center;
+  background: var(--accent); color: #fff; font-weight: 900; box-shadow: 0 .5vmin 0 rgba(0, 0, 0, .2); animation: popin .3s cubic-bezier(.2, 1.6, .4, 1); }
+.adv-center { position: absolute; z-index: 50; inset: 17vmin 4vmin 4vmin; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 4vmin; pointer-events: none; }
+.adv-center > * { pointer-events: auto; }
+.choices { display: flex; gap: 4vmin; justify-content: center; align-items: flex-end; }
+.choices.low { margin-top: 18vmin; }
+
+.card {
+  --s: 26vmin;
+  position: relative; flex: none; width: var(--s); height: calc(var(--s) * 1.15); border-radius: calc(var(--s) * .17);
+  background: color-mix(in srgb, var(--accent) 9%, #fff); border: calc(var(--s) * .035) solid var(--accent); box-shadow: 0 calc(var(--s) * .05) 0 rgba(45, 27, 105, .2);
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: calc(var(--s) * .05);
+}
+.card .art { width: calc(var(--s) * .74); height: calc(var(--s) * .74); font-size: calc(var(--s) * .55); line-height: 1; display: grid; place-items: center; }
+.card .word { font-size: calc(var(--s) * .13); font-weight: 800; line-height: 1.05; text-align: center; padding: 0 6%; }
+.card.stone { background: radial-gradient(ellipse at 40% 30%, #e0e4ea, #9aa1ab 72%); border-color: #7b828c; border-radius: 50% / 44%;
+  height: calc(var(--s) * .8); box-shadow: 0 1.2vmin 0 #2f7fc4; }
+.card.stone .word { display: none; }
+.card.stone .art { width: calc(var(--s) * .62); height: calc(var(--s) * .62); }
+.glow { animation: glowpulse 1.1s ease-in-out infinite; }
+@keyframes glowpulse { 50% { filter: drop-shadow(0 0 1.2vmin #fff36b) drop-shadow(0 0 3.2vmin #ffb800); } }
+.blob { display: block; width: 1em; height: 1em; border-radius: 48% 52% 45% 55% / 55% 45% 55% 45%;
+  background: radial-gradient(circle at 32% 28%, rgba(255, 255, 255, .6), transparent 30%), var(--c); box-shadow: inset 0 -.06em 0 rgba(0, 0, 0, .15); }
+.num { display: flex; flex-direction: column; align-items: center; font-weight: 900; color: var(--accent); line-height: .95; }
+.num .dots { display: flex; gap: .06em; margin-top: .08em; }
+.num .dots i { width: .14em; height: .14em; border-radius: 50%; background: currentColor; opacity: .55; }
+.many { display: flex; flex-wrap: wrap; justify-content: center; align-content: center; gap: 3%; width: 100%; height: 100%; }
+.many .pic { width: 31%; height: 31%; }
+.friends { display: flex; gap: 14vmin; }
+.friend { width: 26vmin; height: 26vmin; }
+.snowman { position: relative; width: 36vmin; height: 36vmin; }
+.snowman .part { position: absolute; inset: 0; opacity: 0; transform: scale(.4); transition: opacity .3s, transform .45s cubic-bezier(.2, 1.6, .4, 1); }
+.snowman .part.on { opacity: 1; transform: none; }
+.rainbow { position: relative; width: 66vmin; }
+.rainbow svg { width: 100%; display: block; overflow: visible; }
+.rainbow path { transition: stroke .9s; }
+.rainbow .cloud { position: absolute; bottom: -5vmin; width: 18vmin; height: 18vmin; }
+.rainbow .cloud.l { left: -6vmin; } .rainbow .cloud.r { right: -6vmin; }
+.goal { width: 44vmin; height: 44vmin; }
+.actor > .pic, .actor > svg { width: 100%; height: 100%; display: block; }
+.hide { position: relative; width: 28vmin; height: 32vmin; }
+.hide .who { position: absolute; left: 50%; bottom: 4%; translate: -50% 0; width: 22vmin; height: 22vmin; opacity: 0;
+  transform: translateY(25%) scale(.5); transition: transform .4s cubic-bezier(.2, 1.6, .4, 1), opacity .2s; }
+.hide .cover { position: absolute; inset: 0; transition: transform .45s ease; }
+.hide.open .who { opacity: 1; transform: none; }
+.hide.open .cover { transform: translateX(-62%) rotate(-10deg); }
+
+.adv-guide { position: absolute; z-index: 92; left: max(1.5vmin, env(safe-area-inset-left)); bottom: max(1vmin, env(safe-area-inset-bottom)); width: 23vmin; }
+.adv-guide .pipo { width: 100%; }
+.adv-guide .hero { position: absolute; left: 80%; bottom: 0; width: 13vmin; height: 13vmin; animation: bob 2.6s ease-in-out infinite; }
+.adv-guide.walking { animation: walk .32s ease-in-out infinite alternate; }
+@keyframes walk { from { transform: translateY(0) rotate(-3deg); } to { transform: translateY(-2.5vmin) rotate(3deg); } }
+.bubble { position: absolute; left: 62%; bottom: 94%; display: none; align-items: center; gap: 2vmin; background: #fff; border-radius: 5vmin;
+  padding: 1.6vmin 3.4vmin; box-shadow: 0 1vmin 0 rgba(45, 27, 105, .2); font-size: 6vmin; font-weight: 800; white-space: nowrap; }
+.bubble::after { content: ''; position: absolute; left: 5vmin; top: 100%; border: 2vmin solid transparent; border-top-color: #fff; }
+.bubble.on { display: flex; animation: popin .35s cubic-bezier(.2, 1.6, .4, 1); transform-origin: 10% 100%; }
+.bubble .ear { width: 8vmin; height: 8vmin; animation: earpulse .6s ease-in-out infinite alternate; }
+.bubble .said { display: flex; align-items: center; gap: 1.4vmin; font-size: 7vmin; }
+.bubble .said .pic { width: 9vmin; height: 9vmin; }
+.bubble .said .blob { font-size: 7vmin; }
+.bubble .said .num { font-size: 7vmin; }
+.bubble .said .num .dots { display: none; }
+@keyframes earpulse { to { transform: scale(1.2) rotate(-10deg); } }
+.waves { display: flex; gap: 1vmin; align-items: center; height: 6vmin; }
+.waves i { width: 1.3vmin; height: 100%; border-radius: 1vmin; background: var(--accent); animation: wave .45s ease-in-out infinite alternate; }
+.waves i:nth-child(2) { animation-delay: .15s; }
+.waves i:nth-child(3) { animation-delay: .3s; }
+@keyframes wave { from { transform: scaleY(.25); } }
+
+.adv-tray { position: absolute; z-index: 88; right: max(2.5vmin, env(safe-area-inset-right)); bottom: max(2vmin, env(safe-area-inset-bottom));
+  display: flex; flex-wrap: wrap-reverse; justify-content: flex-end; gap: 1.4vmin; max-width: 64vmin; }
+.tray-card { width: 10.5vmin; height: 10.5vmin; border-radius: 2.8vmin; background: #fff; border: .5vmin solid var(--accent);
+  box-shadow: 0 .8vmin 0 rgba(45, 27, 105, .2); display: grid; place-items: center; font-size: 6.4vmin; line-height: 1; }
+.tray-card .pic { width: 82%; height: 82%; }
+.tray-card .num .dots { display: none; }
+.tray-card.partying { animation: party-bop .4s ease-in-out infinite alternate; }
+
+.trail { display: flex; align-items: center; gap: 1vmin; background: rgba(255, 255, 255, .8); padding: 1vmin 2.2vmin; border-radius: 99vmin;
+  box-shadow: 0 .8vmin 0 rgba(45, 27, 105, .15); }
+.trail .stop { position: relative; width: 8.5vmin; height: 8.5vmin; border-radius: 50%; background: #fff; border: .6vmin solid #e2dcf3;
+  display: grid; place-items: center; transition: transform .3s, border-color .3s; }
+.trail .stop .pic { width: 78%; height: 78%; }
+.trail .stop.here { border-color: var(--accent); transform: scale(1.2); }
+.trail .stop.done::after { content: '✓'; position: absolute; right: -1.2vmin; bottom: -1.2vmin; width: 4vmin; height: 4vmin; border-radius: 50%;
+  background: #22b55a; color: #fff; font-size: 2.8vmin; font-weight: 900; display: grid; place-items: center; }
+.trail .gap { width: 3vmin; height: .8vmin; border-radius: 1vmin; background: rgba(45, 27, 105, .2); }
+
+.adv-map { position: absolute; inset: 0; z-index: 110; display: none; place-items: center; background: rgba(45, 27, 105, .35); }
+.adv-map.on { display: grid; }
+.adv-map .paper { position: relative; display: flex; align-items: center; gap: 2vmin; padding: 7vmin 6vmin 5vmin; background: #fff6dc;
+  border: 1.2vmin solid #e0b062; border-radius: 4vmin; box-shadow: 0 2vmin 0 rgba(45, 27, 105, .25); animation: unroll .55s cubic-bezier(.2, 1.4, .4, 1); }
+.adv-map .map-badge { position: absolute; top: -9vmin; left: 50%; translate: -50% 0; width: 15vmin; height: 15vmin; }
+@keyframes unroll { from { transform: scaleX(.05) scaleY(.6); opacity: 0; } }
+.adv-map .place { display: flex; flex-direction: column; align-items: center; gap: 1.6vmin; transition: transform .3s; }
+.adv-map .place .spot { width: 21vmin; height: 21vmin; border-radius: 50%; background: #fff; display: grid; place-items: center;
+  border: .9vmin dashed #d29a4a; transition: box-shadow .3s; }
+.adv-map .place .spot .pic { width: 80%; height: 80%; }
+.adv-map .place .name { font-size: 4.2vmin; font-weight: 800; white-space: nowrap; }
+.adv-map .place.lit { transform: scale(1.12); }
+.adv-map .place.lit .spot { border-style: solid; border-color: var(--accent); box-shadow: 0 0 0 1.2vmin rgba(255, 255, 255, .85), 0 0 5vmin var(--accent); }
+.adv-map .road { width: 7vmin; border-top: 1vmin dashed #c88a3a; margin-bottom: 6vmin; }
+
+/* ---------- My words ---------- */
+#words.active { display: flex; flex-direction: column; gap: 2vmin; background: linear-gradient(160deg, #fff3c4, #ffd9e1);
+  padding: max(3vmin, env(safe-area-inset-top)) max(4vmin, env(safe-area-inset-right)) 0 max(4vmin, env(safe-area-inset-left)); }
+#words header { display: flex; align-items: center; gap: 3vmin; }
+#words h2 { margin: 0; font-size: 6.5vmin; flex: 1; }
+#words .list { flex: 1; overflow-y: auto; touch-action: pan-y; padding-bottom: max(4vmin, env(safe-area-inset-bottom)); }
+#words h3 { margin: 3.5vmin 0 2vmin; font-size: 4.6vmin; display: flex; align-items: center; gap: 1.6vmin; }
+#words h3 .pic { width: 9vmin; height: 9vmin; }
+#words .row { display: grid; grid-template-columns: repeat(auto-fill, 19vmin); gap: 2.6vmin; }
+#words .card { --s: 19vmin; }
+#words .card.new .art { filter: grayscale(1) brightness(.3); opacity: .25; }
+#words .card.new .word { opacity: .3; }
+.known { position: absolute; bottom: -2vmin; display: flex; gap: .4vmin; }
+.known span { width: 3.6vmin; height: 3.6vmin; }
+.known span { opacity: .2; filter: grayscale(1); }
+.known span.on { opacity: 1; filter: none; }
+.pill { display: flex; align-items: center; gap: 1.4vmin; font-size: 5vmin; font-weight: 800; padding: 2vmin 5vmin; border-radius: 99vmin; color: #fff;
+  background: linear-gradient(#3ad16b, #20a64b); box-shadow: 0 1vmin 0 #137a34; }
+.pill:active { transform: translateY(.6vmin); }
+.pill [data-icon] { width: 6vmin; height: 6vmin; }
 
 /* ---------- Caderneta ---------- */
 #book.active { display: flex; flex-direction: column; gap: 2vmin;
   padding: max(3vmin, env(safe-area-inset-top)) max(4vmin, env(safe-area-inset-right)) max(3vmin, env(safe-area-inset-bottom)) max(4vmin, env(safe-area-inset-left)); }
 #book header { display: flex; align-items: center; gap: 3vmin; }
 #book h2 { margin: 0; font-size: 7vmin; }
-#book .grid { flex: 1; display: grid; grid-template-columns: repeat(auto-fill, minmax(17vmin, 1fr)); grid-auto-rows: 17vmin; gap: 2.5vmin; overflow-y: auto; }
+#book .grid { flex: 1; display: grid; grid-template-columns: repeat(auto-fill, minmax(17vmin, 1fr)); grid-auto-rows: 17vmin; gap: 2.5vmin; overflow-y: auto; touch-action: pan-y; }
+#book .grid { grid-template-columns: repeat(auto-fill, minmax(24vmin, 1fr)); grid-auto-rows: 24vmin; }
 #book .slot { border-radius: 4vmin; background: #fff; box-shadow: var(--shadow); font-size: 11vmin; display: grid; place-items: center; }
+#book .slot .pic { width: 80%; height: 80%; }
 #book .slot.empty { background: rgba(255, 255, 255, .35); box-shadow: none; color: rgba(45, 27, 105, .25); font-size: 7vmin; }
 
 /* ---------- Grown-ups ---------- */
 .gate { position: relative; }
-.gate svg { position: absolute; inset: -1vmin; width: calc(100% + 2vmin); height: calc(100% + 2vmin); transform: rotate(-90deg); pointer-events: none; }
+.gate > svg:not(.pic) { position: absolute; inset: -1vmin; width: calc(100% + 2vmin); height: calc(100% + 2vmin); transform: rotate(-90deg); pointer-events: none; }
 .gate circle { fill: none; stroke: #ff4d6d; stroke-width: 6; stroke-dasharray: 302; stroke-dashoffset: 302; }
 .gate.holding circle { transition: stroke-dashoffset 2s linear; stroke-dashoffset: 0; }
 #settings.active { display: flex; background: rgba(45, 27, 105, .55); align-items: center; justify-content: center; font-size: 16px; z-index: 200; padding: 16px; }
-#settings .panel { background: #fff; border-radius: 20px; padding: 20px 24px; width: min(560px, 100%); max-height: 100%; overflow-y: auto; box-shadow: 0 10px 40px rgba(0, 0, 0, .3); }
+#settings .panel { background: #fff; border-radius: 20px; padding: 20px 24px; width: min(560px, 100%); max-height: 100%; overflow-y: auto; touch-action: pan-y; box-shadow: 0 10px 40px rgba(0, 0, 0, .3); }
 #settings h2 { margin: 0 0 12px; font-size: 22px; }
 #settings label { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid #eee; }
 #settings select, #settings input { font: inherit; }
+#settings select { max-width: 60%; }
 #settings .row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 14px; }
 #settings .row button { padding: 10px 16px; border-radius: 12px; background: #efeaff; font-weight: 700; }
 #settings .row button.primary { background: var(--ink); color: #fff; }
@@ -172,6 +353,9 @@ button { font: inherit; color: inherit; border: 0; background: none; padding: 0;
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01s !important; } }
 @media (orientation: portrait) {
   #home.active { grid-template-columns: 1fr; grid-template-rows: 40% 1fr; }
+  .adv-map .paper { flex-direction: column; padding: 8vmin 8vmin 5vmin; }
+  .adv-map .road { width: 0; height: 5vmin; border-top: 0; border-left: 1vmin dashed #c88a3a; margin: 0; }
+  .choices { flex-wrap: wrap; max-width: 92vmin; }
 }
 </style>
 </head>
@@ -184,50 +368,95 @@ button { font: inherit; color: inherit; border: 0; background: none; padding: 0;
   <p id="voice-note" hidden></p>
 </section>
 
-<section class="screen" id="home">
+<section class="screen" id="map">
+  <div class="scroller"><div class="world">
+    <svg class="land"></svg>
+    <div class="nodes"></div>
+    <div class="map-pipo pipo-slot"></div>
+  </div></div>
+  <h1 class="map-title">Palavrinhas</h1>
   <div class="corner">
-    <button class="roundbtn" id="open-book" aria-label="Caderneta">📒</button>
-    <button class="roundbtn gate" id="gear" aria-label="Settings for grown-ups: hold for 2 seconds">⚙️
+    <button class="roundbtn" id="open-words" data-icon="ui-palavras" aria-label="As minhas palavras"></button>
+    <button class="roundbtn" id="open-book" data-icon="ui-caderneta" aria-label="Caderneta"></button>
+    <button class="roundbtn gate" id="gear" data-icon="ui-engrenagem" aria-label="Settings for grown-ups: hold for 2 seconds">
       <svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="48"/></svg>
     </button>
   </div>
+</section>
+
+<section class="screen" id="adv">
+  <div class="adv-world"></div>
+  <div class="adv-actors"></div>
+  <div class="adv-center"></div>
+  <div class="adv-fx"></div>
+  <div class="adv-tray"></div>
+  <div class="adv-guide"><div class="pipo-slot"></div><div class="hero"></div><div class="bubble"></div></div>
+  <div class="disco"></div>
+  <div class="hud">
+    <button class="roundbtn" id="adv-home" data-icon="ui-casa" aria-label="Mapa"></button>
+    <div class="trail"></div>
+    <div class="right"><button class="roundbtn music-toggle" aria-label="Música"></button></div>
+  </div>
+  <div class="adv-map"><div class="paper"></div></div>
+  <div class="prize"><div class="sticker"></div><h2>Ganhaste um autocolante!</h2></div>
+</section>
+
+<section class="screen" id="words">
+  <header>
+    <button class="roundbtn" id="words-home" data-icon="ui-casa" aria-label="Mapa"></button>
+    <h2>As minhas palavras</h2>
+    <button class="pill" id="practise"><span data-icon="ui-estrela"></span>Treinar</button>
+  </header>
+  <div class="list"></div>
+</section>
+
+<section class="screen" id="home">
+  <button class="roundbtn back" id="play-home" aria-label="Mapa">🏠</button>
   <div class="pipo-wrap pipo-slot"></div>
   <div class="portals"></div>
 </section>
 
 <section class="screen" id="scene">
   <div id="stage"></div>
-  <div id="disco"></div>
+  <div class="disco"></div>
   <div class="hud">
-    <button class="roundbtn" id="go-home" aria-label="Início">🏠</button>
+    <button class="roundbtn" id="go-home" aria-label="Mapa">🏠</button>
     <div class="stars"><span>⭐</span><span>⭐</span><span>⭐</span></div>
     <div class="right">
       <button class="roundbtn" id="party" aria-label="Dançar">💃</button>
-      <button class="roundbtn" id="music-toggle" aria-label="Música">🎵</button>
+      <button class="roundbtn music-toggle" aria-label="Música">🎵</button>
     </div>
   </div>
   <div class="pipo-corner pipo-slot"></div>
-  <div id="prize"><div class="sticker"></div><h2>Ganhaste um autocolante!</h2></div>
+  <div class="prize"><div class="sticker"></div><h2>Ganhaste um autocolante!</h2></div>
 </section>
 
 <section class="screen" id="book">
-  <header><button class="roundbtn" id="book-home" aria-label="Início">🏠</button><h2>A tua caderneta</h2></header>
+  <header><button class="roundbtn" id="book-home" data-icon="ui-casa" aria-label="Mapa"></button><h2>A tua caderneta</h2></header>
   <div class="grid"></div>
 </section>
 
 <section class="screen" id="settings">
   <div class="panel">
     <h2>For grown-ups</h2>
+    <label>Pipo speaks
+      <select id="set-lang">
+        <option value="mix">English, teaching Portuguese words</option>
+        <option value="pt">Only Portuguese</option>
+      </select>
+    </label>
+    <label>Open every adventure <input type="checkbox" id="set-unlock"></label>
     <label>Natural voice (recorded) <input type="checkbox" id="set-natural"></label>
     <label>Backup device voice <select id="set-voice"></select></label>
-    <label>Say the English word too <input type="checkbox" id="set-english"></label>
-    <label>Speech speed
+    <label>Backup voice speed
       <select id="set-rate"><option value="0.7">Slow</option><option value="0.82">Gentle</option><option value="0.95">Normal</option></select>
     </label>
     <label>Background music <input type="checkbox" id="set-music"></label>
+    <p class="note" id="set-progress"></p>
     <p class="note" id="set-voice-note"></p>
     <div class="row">
       <button id="set-test">Test voice</button>
+      <button id="set-restart">Start the adventures again</button>
       <button id="set-reset">Clear sticker book</button>
       <button class="primary" id="set-close">Done</button>
     </div>
@@ -236,22 +465,31 @@ button { font: inherit; color: inherit; border: 0; background: none; padding: 0;
 
 <canvas id="confetti"></canvas>
 
+<script src="audio/manifest.js"></script>
 <script src="words.js"></script>
+<script src="lessons.js"></script>
+<script src="art.js"></script>
+<script src="art/ui.js"></script>
+<script src="art/animals.js"></script>
+<script src="art/things.js"></script>
+<script src="art/people.js"></script>
+<script src="art/vehicles.js"></script>
+<script src="art/scenery.js"></script>
 <script src="scenes/farm.js"></script>
 <script src="scenes/street.js"></script>
 <script src="scenes/kitchen.js"></script>
 <script src="scenes/bath.js"></script>
 <script>
-// Palavrinhas: a first-words play world in European Portuguese for a toddler.
-// Words and sentences live in words.js; each scene (scenes/*.js) registers itself with
-// registerScene() and builds its world through the `api` below. Recordings of every sentence
-// (audio/, made with tools/make_voice.py) play when present.
+// Palavrinhas: Portuguese for a toddler, the way Dora teaches Spanish. The learning path (the map of
+// adventures, played by adventure.js from lessons.js) and the free-play scenes (scenes/*.js) share
+// the engine below: sounds and music, Pipo's voice, Pipo himself, and the effects. Recordings of
+// every sentence (audio/, made with tools/make_voice.py) play when present.
 
 const pick = arr => arr[Math.floor(Math.random() * arr.length)];
 const shuffle = arr => arr.map(v => [Math.random(), v]).sort((a, b) => a[0] - b[0]).map(p => p[1]);
 const $ = (sel, root = document) => root.querySelector(sel);
 
-// ---------- Saved state (sticker book and grown-up settings) ----------
+// ---------- Saved state (progress, sticker book and grown-up settings) ----------
 const store = {
   load() {
     try { return JSON.parse(localStorage.getItem('palavrinhas') || '{}'); } catch { return {}; }
@@ -261,16 +499,28 @@ const store = {
   },
 };
 const state = {
-  saved: Object.assign({ stickers: [], english: false, rate: 0.82, voiceURI: null, natural: true, music: true }, store.load()),
+  saved: Object.assign({ stickers: [], rate: 0.82, voiceURI: null, natural: true, music: true, lang: 'mix', unlockAll: false }, store.load()),
   scene: null, stars: 0, asking: null, taps: 0,
 };
+state.saved.progress = Object.assign({ done: {}, words: {}, at: {} }, state.saved.progress);
+// Pipo teaches in English with the Portuguese words (like Dora), or speaks only Portuguese.
+const mixed = () => state.saved.lang !== 'pt';
 
 // ---------- Audio: effects and music, all synthesised ----------
-let audio = null, master = null, noise = null;
+let audio = null, master = null, noise = null, silence = null;
 function startAudio() {
   try {
+    // iOS plays Web Audio like a ringtone, so the silent switch mutes the whole game.
+    // Asking for media playback (and, on older iOS, looping a silent <audio>) makes it play like a video.
+    if (navigator.audioSession) navigator.audioSession.type = 'playback';
+    if (!silence) {
+      silence = new Audio('audio/silence.wav');
+      silence.loop = true;
+      silence.setAttribute('x-webkit-airplay', 'deny');
+    }
+    silence.play().catch(() => {});
     audio = audio || new (window.AudioContext || window.webkitAudioContext)();
-    audio.resume();
+    if (audio.state !== 'running') audio.resume();
     if (!master) {
       master = audio.createGain(); master.connect(audio.destination);
       if (navigator.webdriver) master.gain.value = 0; // automated checks stay silent
@@ -311,6 +561,10 @@ const sfx = {
   whoosh: () => hiss(0, .5, { freq: 900, q: 2, gain: .12 }),
   note: freq => { tone(freq, 0, .9, { gain: .2 }); tone(freq * 4, 0, .25, { gain: .05 }); },
   chime: freq => { tone(freq, 0, .45, { gain: .13 }); tone(freq * 2, 0, .2, { gain: .04 }); },
+  step: () => hiss(0, .07, { freq: 350, q: 1.5, gain: .3 }),
+  sneak: () => [196, 233, 196, 175].forEach((f, i) => tone(f, i * .22, .12, { type: 'triangle', gain: .13 })),
+  magic: () => [784, 988, 1175, 1568, 1976].forEach((f, i) => tone(f, i * .06, .3, { gain: .08 })),
+  unlock: () => { tone(330, 0, .12, { type: 'square', gain: .05 }); tone(660, .1, .4, { gain: .15 }); tone(990, .18, .5, { gain: .1 }); },
 };
 
 // Background music: a gentle marimba loop, or an upbeat one during a dance party.
@@ -348,34 +602,54 @@ const music = {
     }
   },
 };
+function setMusicIcons() {
+  document.querySelectorAll('.music-toggle').forEach(b => { b.innerHTML = art(state.saved.music ? 'ui-musica' : 'ui-sem-musica'); });
+}
+document.querySelectorAll('.music-toggle').forEach(b => b.addEventListener('pointerdown', ev => {
+  ev.stopPropagation();
+  state.saved.music = !state.saved.music; store.save();
+  setMusicIcons();
+  music.set(music.level());
+}));
 
 // ---------- Voice: recorded sentences first, the device voice as a backup ----------
-let manifest = {};
+const manifest = typeof VOICE_MANIFEST === 'object' ? VOICE_MANIFEST : {};
 const decoded = new Map();
-const PLAYBACK = { 0.7: 0.9, 0.82: 1, 0.95: 1.1 };
-function loadManifest() {
-  return fetch('audio/manifest.json').then(r => (r.ok ? r.json() : {})).then(m => { manifest = m; fillVoiceSelect(); }).catch(() => {});
-}
+// A recording is decoded for Web Audio, or, where it can't be fetched (index.html opened straight
+// from disk rather than a server), its path, to play through an <audio> element instead.
 function recording(text, lang) {
   const file = manifest[`${lang}:${text}`];
-  if (!file || !audio || !state.saved.natural) return Promise.resolve(null);
+  if (!file || !state.saved.natural) return Promise.resolve(null);
+  const path = `audio/${file}`;
+  if (!audio) return Promise.resolve(path);
   if (!decoded.has(file)) {
-    decoded.set(file, fetch(`audio/${file}`).then(r => r.arrayBuffer())
+    decoded.set(file, fetch(path).then(r => r.arrayBuffer())
       .then(buf => new Promise((res, rej) => audio.decodeAudioData(buf, res, rej)))
-      .catch(() => { decoded.delete(file); return null; }));
+      .catch(() => path));
   }
   return decoded.get(file);
 }
+// Recordings always play at their own speed: changing it would make the voice sound squeaky or slurred.
+// Resolves false if it couldn't play, so the device voice can say it instead.
 let playing = null;
-function playRecording(buffer) {
+function playRecording(rec) {
   return new Promise(resolve => {
-    const src = audio.createBufferSource();
-    src.buffer = buffer;
-    src.playbackRate.value = PLAYBACK[state.saved.rate] || 1;
-    src.connect(master);
-    src.onended = () => { if (playing === src) playing = null; resolve(); };
-    playing = src;
-    src.start();
+    let handle;
+    const done = ok => { if (playing === handle) playing = null; resolve(ok); };
+    if (typeof rec === 'string') {
+      const el = new Audio(rec);
+      handle = { stop() { el.pause(); done(true); } };
+      el.onended = () => done(true);
+      el.onerror = () => done(false);
+      el.play().catch(() => done(false));
+    } else {
+      handle = audio.createBufferSource();
+      handle.buffer = rec;
+      handle.connect(master);
+      handle.onended = () => done(true);
+      handle.start();
+    }
+    playing = handle;
   });
 }
 let voices = [];
@@ -387,7 +661,7 @@ function ptVoice() {
   const pt = voices.filter(isPT);
   return pt.find(v => /enhanced|premium|melhorad/i.test(v.name)) || pt[0] || voices.find(v => /^pt/i.test(v.lang)) || null;
 }
-const enVoice = () => voices.find(v => /^en[-_]GB/i.test(v.lang)) || voices.find(v => /^en/i.test(v.lang)) || null;
+const enVoice = () => voices.find(v => /^en[-_]US/i.test(v.lang)) || voices.find(v => /^en/i.test(v.lang)) || null;
 function deviceSpeak(text, lang) {
   return new Promise(resolve => {
     // The system voice ignores the browser's mute, so automated checks skip it.
@@ -395,7 +669,7 @@ function deviceSpeak(text, lang) {
     const u = new SpeechSynthesisUtterance(text);
     const v = lang === 'en' ? enVoice() : ptVoice();
     if (v) u.voice = v;
-    u.lang = v ? v.lang : (lang === 'en' ? 'en-GB' : 'pt-PT');
+    u.lang = v ? v.lang : (lang === 'en' ? 'en-US' : 'pt-PT');
     u.rate = Number(state.saved.rate); u.pitch = 1.15;
     let done = false;
     const finish = () => { if (!done) { done = true; resolve(); } };
@@ -406,28 +680,36 @@ function deviceSpeak(text, lang) {
   });
 }
 const pipos = () => document.querySelectorAll('.screen.active .pipo');
-const talk = on => { pipos().forEach(p => p.classList.toggle('talking', on)); music.duck(on); };
+let talking = false;
+const talk = on => { talking = on; pipos().forEach(p => p.classList.toggle('talking', on)); music.duck(on); };
 let speakToken = 0;
 const missing = new Set();
 async function speakOne(text, lang, token) {
   if (!manifest[`${lang}:${text}`]) missing.add(`${lang}:${text}`);
+  if (window.__quick) return; // automated walk-throughs don't wait for the voice
   const rec = await recording(text, lang);
   if (token !== speakToken) return;
   talk(true);
-  try { if (rec) await playRecording(rec); else await deviceSpeak(text, lang); } finally { talk(false); }
+  try { if (!rec || !(await playRecording(rec))) await deviceSpeak(text, lang); } finally { talk(false); }
 }
-// Say one or more sentences in order. A new call interrupts whatever is still being said.
+// A line is Portuguese text, a [text, lang] pair, or an {en, pt} pair that follows Pipo's language.
+function voiced(line) {
+  if (!line || typeof line !== 'object' || Array.isArray(line)) return line;
+  return mixed() && line.en ? [line.en, 'en'] : line.pt;
+}
+// Say one or more lines in order. A new call interrupts whatever is still being said.
 function say(...phrases) {
   const token = ++speakToken;
   if (playing) { try { playing.stop(); } catch { /* already finished */ } playing = null; }
   if ('speechSynthesis' in window) speechSynthesis.cancel();
-  return phrases.filter(Boolean).reduce((p, phrase) => p.then(() => {
+  return phrases.map(voiced).filter(Boolean).reduce((p, phrase) => p.then(() => {
     if (token !== speakToken) return;
     const [text, lang] = Array.isArray(phrase) ? phrase : [phrase, 'pt'];
     return speakOne(text, lang, token);
   }), Promise.resolve());
 }
-const english = it => state.saved.english && it && it.en ? [it.en, 'en'] : null;
+// The English word after the Portuguese one, while Pipo teaches in English.
+const english = it => mixed() && it && it.en ? [it.en, 'en'] : null;
 
 // ---------- Pipo ----------
 function pipoSVG() {
@@ -488,7 +770,7 @@ function drawConfetti() {
   if (bits.length) requestAnimationFrame(drawConfetti);
 }
 
-// ---------- Moves: reactions for anything in a scene ----------
+// ---------- Moves: reactions for anything on screen ----------
 const MOVES = {
   jump: [{ transform: 'none' }, { transform: 'scale(1.15, .82)', offset: .15 }, { transform: 'translateY(-55%) scale(.92, 1.12)', offset: .45 },
          { transform: 'translateY(0) scale(1.12, .88)', offset: .8 }, { transform: 'none' }],
@@ -517,14 +799,18 @@ function travel(el, x, y, ms = 1200, { face = true } = {}) {
     setTimeout(resolve, ms);
   });
 }
+// Effects draw on the free-play stage, or on the adventure's own layer while one is playing.
+let fxLayer = null;
+const layer = () => fxLayer || $('#stage');
 // A short-lived picture at (x%, y%) that plays `frames` (WAAPI keyframes) and disappears.
 function fx(x, y, e, frames, { size = 6, ms = 900, easing = 'ease-out', z } = {}) {
   const p = document.createElement('span');
   p.className = 'particle';
-  p.textContent = e;
+  // Drawings (art ids) or, in the free-play scenes, plain characters.
+  if (ART[e]) { p.innerHTML = art(e); p.style.width = p.style.height = `${size}vmin`; } else p.textContent = e;
   p.style.left = `${x}%`; p.style.top = `${y}%`; p.style.fontSize = `${size}vmin`;
   if (z != null) p.style.zIndex = z;
-  $('#stage').append(p);
+  layer().append(p);
   return p.animate(frames, { duration: ms, easing }).finished.then(() => p.remove(), () => p.remove());
 }
 // A handful of pictures flying out from (x%, y%): hearts, stars, bubbles, notes.
@@ -538,8 +824,13 @@ function burst(x, y, emoji, n = 8, { size = 6, spread = 14, ms = 900, up = false
   }
 }
 const stagePoint = ev => {
-  const r = $('#stage').getBoundingClientRect();
+  const r = layer().getBoundingClientRect();
   return { x: ((ev.clientX - r.left) / r.width) * 100, y: ((ev.clientY - r.top) / r.height) * 100 };
+};
+// Where an element's middle is, in % of the effects layer: for bursts over cards and actors.
+const centreOf = el => {
+  const r = el.getBoundingClientRect(), s = layer().getBoundingClientRect();
+  return { x: ((r.left + r.width / 2 - s.left) / s.width) * 100, y: ((r.top + r.height / 2 - s.top) / s.height) * 100 };
 };
 
 // ---------- Magic finger: tapping or dragging on empty space leaves sparkles that sing ----------
@@ -551,28 +842,32 @@ function sparkle(ev, tap) {
   lastSpark = { t: now, x, y };
   // Higher up the screen, higher the note.
   sfx.chime(PENTA[Math.max(0, Math.min(PENTA.length - 1, Math.round((1 - y / 100) * (PENTA.length - 1))))]);
-  burst(x, y, partying ? ['🎉', '⭐', '🎵', '💖'] : ['✨', '⭐', '💖', '🫧'], tap ? 6 : 2, { size: tap ? 6 : 4.5, spread: tap ? 12 : 6 });
+  burst(x, y, partying ? ['fx-estrela', 'fx-nota', 'fx-coração'] : ['fx-brilho', 'fx-estrela', 'fx-coração', 'fx-bolha'], tap ? 6 : 2, { size: tap ? 6 : 4.5, spread: tap ? 12 : 6 });
   idleSince = Date.now();
 }
-$('#stage').addEventListener('pointerdown', ev => {
-  if (ev.target.closest('.thing, .balloon') || feeding.drag) return;
-  sparkle(ev, true);
-  const move = e => sparkle(e, false);
-  const up = () => ['pointermove', 'pointerup', 'pointercancel'].forEach((t, i) => removeEventListener(t, i ? up : move));
-  addEventListener('pointermove', move); addEventListener('pointerup', up); addEventListener('pointercancel', up);
-});
+function magicFinger(root, skip) {
+  root.addEventListener('pointerdown', ev => {
+    if (ev.target.closest(skip) || feeding.drag) return;
+    sparkle(ev, true);
+    const move = e => sparkle(e, false);
+    const up = () => ['pointermove', 'pointerup', 'pointercancel'].forEach((t, i) => removeEventListener(t, i ? up : move));
+    addEventListener('pointermove', move); addEventListener('pointerup', up); addEventListener('pointercancel', up);
+  });
+}
+magicFinger($('#stage'), '.thing, .balloon');
 
 // ---------- Balloons float up now and then; pop one and Pipo says its colour ----------
+const balloonSVG = c => `<svg viewBox="0 0 60 104"><path d="M30 70 Q24 82 32 90 Q38 97 30 104" stroke="#fff" stroke-width="1.6" fill="none"/>
+  <path d="M25 67 H35 L30 73Z" fill="${c}"/><ellipse cx="30" cy="35" rx="27" ry="33" fill="${c}"/>
+  <ellipse cx="20" cy="22" rx="6" ry="10" fill="#fff" opacity=".45"/></svg>`;
 function balloon(force = false) {
   if (!state.scene) return;
-  if (!force && (state.asking || $('#prize').classList.contains('on') || document.querySelectorAll('#stage .balloon').length >= 2)) return;
+  if (!force && (state.asking || $('#scene .prize').classList.contains('on') || document.querySelectorAll('#stage .balloon').length >= 2)) return;
   const col = pick(COLOURS.filter(c => c.pt !== 'castanho'));
   const el = document.createElement('button');
   el.className = 'balloon';
   el.setAttribute('aria-label', `Balão ${col.pt}`);
-  el.innerHTML = `<svg viewBox="0 0 60 104"><path d="M30 70 Q24 82 32 90 Q38 97 30 104" stroke="#fff" stroke-width="1.6" fill="none"/>
-    <path d="M25 67 H35 L30 73Z" fill="${col.c}"/><ellipse cx="30" cy="35" rx="27" ry="33" fill="${col.c}"/>
-    <ellipse cx="20" cy="22" rx="6" ry="10" fill="#fff" opacity=".45"/></svg>`;
+  el.innerHTML = balloonSVG(col.c);
   el.style.left = `${12 + Math.random() * 76}%`;
   el.style.animationDelay = `${-Math.random() * 2}s`;
   $('#stage').append(el);
@@ -589,7 +884,7 @@ function balloon(force = false) {
   });
 }
 
-// ---------- Scenes ----------
+// ---------- Free-play scenes ----------
 let timers = [];
 const after = (ms, fn) => { const t = setTimeout(fn, ms); timers.push(t); return t; };
 const every = (ms, fn) => { const t = setInterval(fn, ms); timers.push(t); return t; };
@@ -762,7 +1057,7 @@ function askTick() {
     if (!q.hinted && now - q.at > 7000) { q.hinted = true; q.el.classList.add('glow'); say(SAY.where(q.item)); }
     return;
   }
-  if (partying || $('#prize').classList.contains('on')) return;
+  if (partying || $('#scene .prize').classList.contains('on')) return;
   // Ask after a few pokes, or when he's been quiet for a while, never too often.
   if (now - lastAsk < 15000 || (state.taps < 4 && now - idleSince < 12000)) return;
   const askable = [...document.querySelectorAll('#stage .thing')].filter(el => askables.has(el));
@@ -793,20 +1088,24 @@ function celebrate(...more) {
   if (!partying) pipoDo('dancing', 1600);
   say(pick(PRAISE), ...more);
 }
-function givePrize() {
-  state.stars = 0;
+// Stick a sticker in the caderneta and show it off over `screen`.
+function awardSticker(s, screen) {
   const have = state.saved.stickers;
-  const fresh = STICKERS.filter(s => !have.includes(s));
-  const s = pick(fresh.length ? fresh : STICKERS);
   if (!have.includes(s)) { have.push(s); store.save(); }
-  const prize = $('#prize');
-  $('.sticker', prize).textContent = s;
+  const prize = $(`#${screen} .prize`);
+  $('.sticker', prize).innerHTML = ART[s] ? art(s) : s;
   prize.classList.add('on');
   sfx.yay(); confetti(); pipoDo('dancing', 2600);
+  return prize;
+}
+function givePrize() {
+  state.stars = 0;
+  const fresh = STICKERS.filter(s => !state.saved.stickers.includes(s));
+  const prize = awardSticker(pick(fresh.length ? fresh : STICKERS), 'scene');
   say(SAY.sticker);
   setTimeout(() => { prize.classList.remove('on'); setStars(0); }, 3200);
 }
-$('#prize').addEventListener('pointerdown', () => { $('#prize').classList.remove('on'); setStars(0); });
+$('#scene .prize').addEventListener('pointerdown', () => { $('#scene .prize').classList.remove('on'); setStars(0); });
 
 // ---------- Dance party ----------
 let partying = false, partyTimer = 0, partyNotes = 0;
@@ -814,7 +1113,7 @@ function party(ms = 9000) {
   if (partying) return;
   partying = true;
   music.mode = 'party'; music.set(music.level());
-  $('#disco').classList.add('on');
+  $('#scene .disco').classList.add('on');
   document.querySelectorAll('#stage .thing').forEach(t => t.classList.add('partying'));
   pipos().forEach(p => p.classList.add('dancing'));
   say(SAY.dance);
@@ -835,28 +1134,19 @@ function stopParty() {
   if (!partying) return;
   partying = false;
   music.mode = 'calm'; music.set(music.level());
-  $('#disco').classList.remove('on');
+  $('#scene .disco').classList.remove('on');
   document.querySelectorAll('#stage .thing').forEach(t => t.classList.remove('partying'));
   document.querySelectorAll('.pipo').forEach(p => p.classList.remove('dancing'));
 }
 $('#party').addEventListener('pointerdown', () => { sfx.yay(); party(); });
-$('#music-toggle').addEventListener('pointerdown', () => {
-  state.saved.music = !state.saved.music; store.save();
-  $('#music-toggle').textContent = state.saved.music ? '🎵' : '🔇';
-  music.set(music.level());
-});
 
 // ---------- Screens ----------
 function show(id) {
-  document.querySelectorAll('.screen').forEach(s => s.classList.toggle('active', s.id === id));
+  document.querySelectorAll('.screen').forEach(s => { if (s.id !== 'settings') s.classList.toggle('active', s.id === id); });
 }
-function goHome() {
-  closeScene();
-  show('home');
-  say(SAY.goWhere);
-}
-$('#go-home').addEventListener('pointerdown', () => { sfx.tap(); goHome(); });
-$('#book-home').addEventListener('pointerdown', () => { sfx.tap(); goHome(); });
+$('#go-home').addEventListener('pointerdown', () => { sfx.tap(); closeScene(); goMap(); });
+$('#book-home').addEventListener('pointerdown', () => { sfx.tap(); goMap(); });
+$('#play-home').addEventListener('pointerdown', () => { sfx.tap(); goMap(); });
 
 function buildPortals() {
   const box = $('.portals');
@@ -871,13 +1161,20 @@ function buildPortals() {
     box.append(b);
   });
 }
+// Not on the map until the scenes are drawn like the adventures.
+function openPlay() {
+  buildPortals();
+  show('home');
+  say(SAY.goWhere);
+}
 
+// One sticker for each adventure.
 function openBook() {
   const grid = $('#book .grid');
-  grid.innerHTML = STICKERS.map(s => state.saved.stickers.includes(s) ? `<button class="slot">${s}</button>` : '<div class="slot empty">?</div>').join('');
+  grid.innerHTML = ADVENTURES.map(a => a.icon).map(s => state.saved.stickers.includes(s) ? `<button class="slot">${art(s)}</button>` : '<div class="slot empty">?</div>').join('');
   grid.querySelectorAll('button.slot').forEach(b => b.addEventListener('pointerdown', () => { sfx.pop(); act(b, 'jump', 600); }));
   show('book');
-  say(SAY.book(state.saved.stickers.length));
+  say(SAY.book(ADVENTURES.filter(a => state.saved.stickers.includes(a.icon)).length));
 }
 $('#open-book').addEventListener('pointerdown', () => { sfx.tap(); openBook(); });
 
@@ -908,26 +1205,35 @@ function fillVoiceSelect() {
 }
 function openSettings() {
   fillVoiceSelect();
+  $('#set-lang').value = mixed() ? 'mix' : 'pt';
+  $('#set-unlock').checked = state.saved.unlockAll;
   $('#set-natural').checked = state.saved.natural;
-  $('#set-english').checked = state.saved.english;
   $('#set-rate').value = String(state.saved.rate);
   $('#set-music').checked = state.saved.music;
+  $('#set-progress').textContent = progressNote();
   $('#settings').classList.add('active');
 }
+$('#set-lang').addEventListener('change', e => { state.saved.lang = e.target.value; store.save(); });
+$('#set-unlock').addEventListener('change', e => { state.saved.unlockAll = e.target.checked; store.save(); });
 $('#set-natural').addEventListener('change', e => { state.saved.natural = e.target.checked; store.save(); });
 $('#set-voice').addEventListener('change', e => { state.saved.voiceURI = e.target.value || null; store.save(); });
-$('#set-english').addEventListener('change', e => { state.saved.english = e.target.checked; store.save(); });
 $('#set-rate').addEventListener('change', e => { state.saved.rate = Number(e.target.value); store.save(); });
 $('#set-music').addEventListener('change', e => {
   state.saved.music = e.target.checked; store.save();
-  $('#music-toggle').textContent = state.saved.music ? '🎵' : '🔇';
+  setMusicIcons();
   music.set(music.level());
 });
 $('#set-test').addEventListener('click', () => say(SAY.test));
+$('#set-restart').addEventListener('click', () => {
+  if (confirm('Start the adventures from the beginning? The words he has learned are forgotten too.')) {
+    state.saved.progress = { done: {}, words: {}, at: {} }; store.save();
+    $('#set-progress').textContent = progressNote();
+  }
+});
 $('#set-reset').addEventListener('click', () => {
   if (confirm('Clear all stickers from the sticker book?')) { state.saved.stickers = []; store.save(); }
 });
-$('#set-close').addEventListener('click', () => $('#settings').classList.remove('active'));
+$('#set-close').addEventListener('click', () => { $('#settings').classList.remove('active'); if ($('#map').classList.contains('active')) buildMap(); });
 
 // ---------- Start: the first tap unlocks sound on iOS ----------
 $('#play').addEventListener('click', () => {
@@ -935,21 +1241,19 @@ $('#play').addEventListener('click', () => {
   music.start();
   loadVoices();
   sfx.yay();
-  buildPortals();
-  show('home');
-  pipoDo('dancing', 1400);
-  say(SAY.hello, SAY.goWhere);
+  openMap({ hello: true });
 });
-$('#music-toggle').textContent = state.saved.music ? '🎵' : '🔇';
+document.querySelectorAll('[data-icon]').forEach(b => b.insertAdjacentHTML('afterbegin', art(b.dataset.icon)));
+// iOS stops sound when the phone locks or the app goes to the background; the next tap brings it back.
+document.addEventListener('pointerdown', () => { if (audio && audio.state !== 'running') startAudio(); }, true);
+setMusicIcons();
 
 if ('speechSynthesis' in window) {
   loadVoices();
   speechSynthesis.addEventListener?.('voiceschanged', loadVoices);
 }
-loadManifest();
-
-// Handle for automated checks.
-window.__app = { state, api, SCENES, openScene, goHome, party, stopParty, say, manifest: () => manifest, missing, askTick, givePrize, balloon };
+fillVoiceSelect();
 </script>
+<script src="adventure.js"></script>
 </body>
 </html>

@@ -1,7 +1,8 @@
 // Palavrinhas: every word and every sentence Pipo says. Shared by the game (index.html) and by
 // tools/make_voice.py, which records each sentence once with a natural Portugal Portuguese voice.
 
-// g: grammatical gender (m/f), pl: plural for counting, plural: the word itself is plural.
+// g: grammatical gender (m/f), pl: plural for counting, plural: the word itself is plural,
+// bare: said without an article (numbers).
 const CATEGORIES = [
   { id: 'animais', name: 'Animais', icon: '🐶', items: [
     { e: '🐶', pt: 'cão', g: 'm', pl: 'cães', en: 'dog', sound: 'Ão, ão!' },
@@ -40,7 +41,7 @@ const CATEGORIES = [
     { e: '🚚', pt: 'camião', g: 'm', en: 'truck' },
   ]},
   { id: 'familia', name: 'Família', icon: '👪', items: [
-    { e: '👩', pt: 'mãe', g: 'f', en: 'mummy' },
+    { e: '👩', pt: 'mãe', g: 'f', en: 'mommy' },
     { e: '👨', pt: 'pai', g: 'm', en: 'daddy' },
     { e: '👵', pt: 'avó', g: 'f', en: 'grandma' },
     { e: '👴', pt: 'avô', g: 'm', en: 'grandpa' },
@@ -94,7 +95,7 @@ const SAY = {
   yum: 'Nham, nham!',
   noThanks: 'Não, obrigado!',
   hungry: 'Tenho fome!',
-  name: it => it.colour ? it.pt : withArticle(it),
+  name: it => it.colour || it.bare ? it.pt : withArticle(it),
   sound: it => it.sound ? `${it.plural ? 'Fazem' : 'Faz'} ${it.sound}` : null,
   where: it => it.plural ? `Onde estão ${withArticle(it)}?` : `Onde está ${withArticle(it)}?`,
   thatIs: it => it.plural ? `Isso são ${withArticle(it)}!` : `Isso é ${withArticle(it)}!`,
@@ -147,5 +148,7 @@ function allPhrases() {
     }
   }
   for (let n = 0; n <= STICKERS.length; n++) add(SAY.book(n));
+  // The adventures (lessons.js) list their own sentences.
+  if (typeof lessonPhrases === 'function') for (const [text, lang] of lessonPhrases()) add(text, lang);
   return [...out.values()];
 }
