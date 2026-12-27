@@ -61,6 +61,12 @@ node tools/playtest.mjs /tmp/playtest          # or: 1 3 --pt --portrait
 
 Progress is saved on the phone after every place in an adventure. Leave at any point and the adventure carries on from there next time. An adventure counts as done as soon as its last game is won. The phone keeps progress per address, and the Home Screen icon keeps its own progress apart from Safari. Always open the game the same way, and use the Mac's name rather than its IP address, which can change.
 
+## Deploying (main-public)
+
+Live at https://palavrinhas.lmartins18.com. It's fully static: `Dockerfile` copies the files into `nginx:alpine` (`nginx.conf`: the page and scripts revalidate on every visit, recordings cache for a year because their names are hashes).
+
+Komodo pipeline, same as the other homelab apps: push to `main` → GitHub webhook → procedure `palavrinhas` → Build `palavrinhas` on main-public (image `palavrinhas:latest`, never pushed to a registry) → DeployStack `palavrinhas` (`docker-compose.yml`). The container joins the external `web` network, and the shared cloudflared tunnel maps `palavrinhas.lmartins18.com` → `http://palavrinhas:80`.
+
 ## For grown-ups
 
 Hold the gear on the map for 2 seconds to open the settings. You can:

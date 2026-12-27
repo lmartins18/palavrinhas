@@ -1,0 +1,21 @@
+# Deployed by Komodo (Build → Stack) on main-public.
+# Static site served by nginx inside its own image. No per-app tunnel: the shared
+# cloudflared reaches it by name over the external `web` network; a Cloudflare
+# Public Hostname row maps palavrinhas.lmartins18.com -> http://palavrinhas:80.
+# Image is built locally by Komodo Build (image name must match the Build's);
+# never pulled from a registry.
+#
+# Local test (no tunnel): docker build -t palavrinhas . && docker run --rm -p 8080:80 palavrinhas
+services:
+  web:
+    image: palavrinhas:latest
+    pull_policy: never
+    build: .
+    container_name: palavrinhas
+    restart: unless-stopped
+    networks:
+      - web
+
+networks:
+  web:
+    external: true
