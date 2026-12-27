@@ -73,7 +73,7 @@
     id: 'street',
     name: 'A rua!',
     label: 'Rua',
-    icon: '🚗',
+    icon: 'carro',
     intro: ['A rua!', 'Olha os carros!'],
     phrases: ['Trrim, trrim!', 'Pára!', 'Vamos!'],
     words: [W.bombeiros, W.ambulancia, W.helicoptero, W.semaforo],
@@ -92,8 +92,8 @@
       const siren = el => {
         [0, 550, 1100, 1650].forEach(ms => after(ms, () => sfx.honk()));
         const lamp = document.createElement('span');
-        lamp.textContent = '🚨';
-        lamp.style.cssText = 'position:absolute;left:50%;top:-32%;translate:-50% 0;font-size:.42em;pointer-events:none';
+        lamp.innerHTML = art('fx-sirene');
+        lamp.style.cssText = 'position:absolute;left:50%;top:-32%;translate:-50% 0;width:42%;height:42%;pointer-events:none';
         el.append(lamp);
         lamp.animate([{ opacity: 1, transform: 'scale(1.15)' }, { opacity: 0.2, transform: 'scale(.9)' }],
           { duration: 230, iterations: 14, direction: 'alternate' }).finished.then(() => lamp.remove(), () => lamp.remove());
@@ -130,7 +130,7 @@
       // On red, people (and a dog) walk over the zebra crossing.
       function crossRoad() {
         if (light !== 'vermelho') return;
-        const walkers = api.shuffle(['🚶', '🧒', '👵', '🐕', '🐈']).slice(0, 2);
+        const walkers = api.shuffle(['criança', 'senhora', 'cão', 'gato']).slice(0, 2);
         crossingUntil = Date.now() + 5600;
         walkers.forEach((e, i) => after(i * 900, () => {
           const frames = Array.from({ length: 11 }, (_, k) => ({
@@ -159,13 +159,13 @@
         return car;
       };
       const honk = () => { sfx.honk(); };
-      road(lanes[0], { e: '🚗', it: vehicle('carro'), size: 14, speed: 9, tap: honk });
-      road(lanes[0], { e: '🚌', it: vehicle('autocarro'), size: 18, speed: 7.5, tap: honk });
-      road(lanes[0], { e: '🚒', it: W.bombeiros, size: 16, speed: 8.5, tap: (el, car) => { siren(el); car.rush = performance.now() + 3000; } });
-      road(lanes[0], { e: '🏍️', it: vehicle('mota'), size: 13, speed: 10, tap: el => { sfx.whoosh(); wheelie(el); } });
-      road(lanes[1], { e: '🚚', it: vehicle('camião'), size: 17, speed: 7, tap: honk });
-      road(lanes[1], { e: '🚑', it: W.ambulancia, size: 15, speed: 8.5, tap: (el, car) => { siren(el); car.rush = performance.now() + 3000; } });
-      road(lanes[1], { e: '🚙', it: vehicle('carro'), size: 14, speed: 9, ask: false, tap: honk });
+      road(lanes[0], { e: 'carro', it: vehicle('carro'), size: 14, speed: 9, tap: honk });
+      road(lanes[0], { e: 'autocarro', it: vehicle('autocarro'), size: 18, speed: 7.5, tap: honk });
+      road(lanes[0], { e: 'bombeiros', it: W.bombeiros, size: 16, speed: 8.5, tap: (el, car) => { siren(el); car.rush = performance.now() + 3000; } });
+      road(lanes[0], { e: 'mota', it: vehicle('mota'), size: 13, speed: 10, tap: el => { sfx.whoosh(); wheelie(el); } });
+      road(lanes[1], { e: 'camião', it: vehicle('camião'), size: 17, speed: 7, tap: honk });
+      road(lanes[1], { e: 'ambulância', it: W.ambulancia, size: 15, speed: 8.5, tap: (el, car) => { siren(el); car.rush = performance.now() + 3000; } });
+      road(lanes[1], { e: 'jipe', it: vehicle('carro'), size: 14, speed: 9, ask: false, tap: honk });
       for (const lane of lanes) {
         lane.cars.forEach((car, i) => { car.s = (i * L) / lane.cars.length + Math.random() * 6; });
       }
@@ -199,7 +199,7 @@
       // ---------- The bike rides along the pavement ----------
       const bikeIt = vehicle('bicicleta');
       const bike = { s: 30 };
-      const bikeEl = api.thing({ e: '🚲', x: 10, y: 58.5, size: 12, idle: null, ask: bikeIt, onTap: el => {
+      const bikeEl = api.thing({ e: 'bicicleta', x: 10, y: 58.5, size: 12, idle: null, ask: bikeIt, onTap: el => {
         bell(); act(el, 'hop', 500);
         say(SAY.name(bikeIt), 'Trrim, trrim!', english(bikeIt));
       } });
@@ -214,7 +214,7 @@
         act(el, 'hop', 500);
         say(SAY.name(trainIt), SAY.sound(trainIt), english(trainIt));
       };
-      const cars = ['🚂', '🚃', '🚃', '🚃'].map((e, i) => {
+      const cars = ['comboio', 'carruagem', 'carruagem', 'carruagem'].map((e, i) => {
         const el = api.thing({ e, x: 200, y: 43.5, size: 13, idle: null, z: 44, onTap: trainTap });
         el.style.transition = 'none';
         return el;
@@ -229,7 +229,7 @@
       every(24000, startTrain);
       every(320, () => {
         if (!train.active || train.x > 100 || train.x < -5) return;
-        fx(train.x - 13 * vminPct * 0.18, 36.5, '☁️', [{ transform: 'translate(0, 0) scale(.4)', opacity: 0.9 },
+        fx(train.x - 13 * vminPct * 0.18, 36.5, 'nuvem', [{ transform: 'translate(0, 0) scale(.4)', opacity: 0.9 },
           { transform: 'translate(5vmin, -9vmin) scale(1.4)', opacity: 0 }], { size: 4.5, ms: 1500, z: 43 });
       });
       function runTrain(dt) {
@@ -243,7 +243,7 @@
       // ---------- The plane flies across the sky now and then ----------
       const planeIt = vehicle('avião');
       let flying = false;
-      const plane = api.thing({ e: '✈️', x: -14, y: 22, size: 12, idle: null, z: 30, onTap: el => {
+      const plane = api.thing({ e: 'avião', x: -14, y: 22, size: 12, idle: null, z: 30, onTap: el => {
         sfx.whoosh(); act(el, 'spin', 900);
         say(SAY.name(planeIt), english(planeIt));
       } });
@@ -261,7 +261,7 @@
         if (!flying) return;
         const r = plane.getBoundingClientRect(), s = rect();
         const x = ((r.left + r.width * 0.15 - s.left) / s.width) * 100;
-        if (x > 0 && x < 100) fx(x, 22.5, '⚪', [{ opacity: 0.8, transform: 'scale(.5)' }, { opacity: 0, transform: 'scale(1.3)' }],
+        if (x > 0 && x < 100) fx(x, 22.5, 'fx-fumo', [{ opacity: 0.8, transform: 'scale(.5)' }, { opacity: 0, transform: 'scale(1.3)' }],
           { size: 2.4, ms: 1200, z: 29 });
       });
       after(6000, fly);
@@ -269,7 +269,7 @@
 
       // ---------- The helicopter hovers over the town ----------
       const heliIt = W.helicoptero;
-      const heli = api.thing({ e: '🚁', x: 24, y: 32, size: 13, idle: 'bob', z: 31, ask: heliIt, onTap: el => {
+      const heli = api.thing({ e: 'helicóptero', x: 24, y: 32, size: 13, idle: 'bob', z: 31, ask: heliIt, onTap: el => {
         rotor(); act(el, 'jump', 900);
         say(SAY.name(heliIt), english(heliIt));
       } });
@@ -277,9 +277,9 @@
 
       // ---------- The boat on the river ----------
       const boatIt = vehicle('barco');
-      const boat = api.thing({ e: '⛵', x: 84, y: 41, size: 13, idle: 'sway', z: 42, ask: boatIt, onTap: el => {
+      const boat = api.thing({ e: 'barco', x: 84, y: 41, size: 13, idle: 'sway', z: 42, ask: boatIt, onTap: el => {
         sfx.honk(); act(el, 'hop', 600);
-        burst(parseFloat(el.style.left), 46, '💧', 5, { size: 3, spread: 8, up: true });
+        burst(parseFloat(el.style.left), 46, 'fx-gota', 5, { size: 3, spread: 8, up: true });
         say(SAY.name(boatIt), english(boatIt));
       } });
       every(10000, () => travel(boat, 70 + Math.random() * 24, null, 4000));

@@ -76,7 +76,7 @@
     id: 'bath',
     name: 'O banho!',
     label: 'Banho',
-    icon: '🛁',
+    icon: 'banheira',
     intro: ['O banho!', 'Vamos tomar banho!'],
     phrases: ['Chape, chape!', 'Água quentinha!', ...Object.values(USE)],
     words: Object.values(W),
@@ -95,19 +95,19 @@
         const r = api.stage.getBoundingClientRect();
         const x = ((ev.clientX - r.left) / r.width) * 100 || 57;
         sfx.splash();
-        burst(x, 48, ['💧', '💦'], 7, { size: 4, spread: 12, up: true });
+        burst(x, 48, ['fx-gota', 'fx-gota'], 7, { size: 4, spread: 12, up: true });
         say('Chape, chape!');
       } });
 
       // Who's in the bath.
-      const baby = api.thing({ e: '👶', x: 40, y: 37.5, size: 18, z: 44, idle: 'breathe', ask: word('bebé'), onTap: el => {
+      const baby = api.thing({ e: 'bebé', x: 40, y: 37.5, size: 18, z: 44, idle: 'breathe', ask: word('bebé'), onTap: el => {
         sfx.squeak(); act(el, 'jump', 800);
-        burst(...at(el), '🫧', 6, { size: 5, spread: 12, up: true });
+        burst(...at(el), 'fx-bolha', 6, { size: 5, spread: 12, up: true });
         say(SAY.name(word('bebé')), english(word('bebé')));
       } });
-      const dog = api.thing({ e: '🐶', x: 56, y: 38, size: 17, z: 44, idle: 'bob', ask: word('cão'), onTap: el => {
+      const dog = api.thing({ e: 'cão', x: 56, y: 38, size: 17, z: 44, idle: 'bob', ask: word('cão'), onTap: el => {
         sfx.splash(); act(el, 'shake', 700);
-        burst(...at(el), '💧', 8, { size: 4, spread: 13 });
+        burst(...at(el), 'fx-gota', 8, { size: 4, spread: 13 });
         hello(word('cão'));
       } });
       let swimming = false;
@@ -123,7 +123,7 @@
       } });
       duck.innerHTML = DUCK;
       let sailing = false;
-      api.thing({ e: '⛵', x: 84, y: 37, size: 14, z: 43, idle: 'sway', ask: word('barco'), onTap: async el => {
+      api.thing({ e: 'barco', x: 84, y: 37, size: 14, z: 43, idle: 'sway', ask: word('barco'), onTap: async el => {
         sfx.whoosh(); act(el, 'wiggle', 800);
         say(SAY.name(word('barco')), english(word('barco')));
         if (sailing) return;
@@ -133,9 +133,9 @@
         el.style.scale = '1 1';
         sailing = false;
       } });
-      const fish = api.thing({ e: '🐠', x: 27, y: 43, size: 12, z: 46, idle: 'bob', ask: word('peixe'), onTap: el => {
+      const fish = api.thing({ e: 'peixe', x: 27, y: 43, size: 12, z: 46, idle: 'bob', ask: word('peixe'), onTap: el => {
         sfx.splash(); act(el, 'jump', 800);
-        burst(...at(el), '💦', 6, { size: 4, spread: 10, up: true });
+        burst(...at(el), 'fx-gota', 6, { size: 4, spread: 10, up: true });
         say(SAY.name(word('peixe')), english(word('peixe')));
       } });
       every(7000, () => {
@@ -145,7 +145,7 @@
 
       // The shower rains warm water into the tub.
       let showering = false;
-      api.thing({ e: '🚿', x: 89, y: 29, size: 13, idle: null, z: 30, ask: W.chuveiro, onTap: el => {
+      api.thing({ e: 'chuveiro', x: 89, y: 29, size: 13, idle: null, z: 30, ask: W.chuveiro, onTap: el => {
         act(el, 'wiggle', 600);
         say(SAY.name(W.chuveiro), 'Água quentinha!');
         if (showering) return;
@@ -153,7 +153,7 @@
         let drops = 0;
         const rain = every(70, () => {
           if (drops % 10 === 0) sfx.splash();
-          fx(84 + Math.random() * 5, 33, '💧', [{ transform: 'translate(0, 0)', opacity: 1 },
+          fx(84 + Math.random() * 5, 33, 'fx-gota', [{ transform: 'translate(0, 0)', opacity: 1 },
             { transform: `translate(${-4 - Math.random() * 8}vmin, 16vmin)`, opacity: 0.2 }], { size: 3, ms: 650, easing: 'ease-in', z: 50 });
           if (++drops > 45) { clearInterval(rain); showering = false; }
         });
@@ -173,7 +173,7 @@
         const x = 28.5 + i * 8.6, y = 76;
         const bar = api.thing({ hotspot: true, idle: null, x, y, w: 13, h: 24 - i * 1.3, z: 76, label: col.pt, onTap: el => {
           sfx.note(NOTES[note]); act(el, 'squash', 350);
-          burst(x, y - 12, ['🎵', '🎶'], 2, { size: 5, spread: 9, up: true });
+          burst(x, y - 12, ['fx-nota', 'fx-nota'], 2, { size: 5, spread: 9, up: true });
           say(SAY.colour(col));
           if (++notes % 12 === 0) after(900, () => api.party(7000));
         } });
@@ -186,9 +186,9 @@
 
       // Bath-time tools: drag one (or tap it, then tap someone) to wash the baby, the dog or the duck.
       const tools = [
-        { e: '🪥', it: W.escova, x: 6, y: 34, size: 10 },
-        { e: '🧼', it: W.sabonete, x: 14, y: 36, size: 9 },
-        { e: '🧽', it: W.esponja, x: 15, y: 64, size: 10 },
+        { e: 'escova de dentes', it: W.escova, x: 6, y: 34, size: 10 },
+        { e: 'sabonete', it: W.sabonete, x: 14, y: 36, size: 9 },
+        { e: 'esponja', it: W.esponja, x: 15, y: 64, size: 10 },
       ].map(t => ({ ...t, el: api.thing({ e: t.e, x: t.x, y: t.y, size: t.size, idle: null, ask: t.it }) }));
       api.feeder({
         foods: tools,
@@ -200,7 +200,7 @@
         onEat: (tool, who) => {
           act(who.el, 'wiggle', 800);
           const [x, y] = at(who.el);
-          burst(x, y, tool.it === W.escova ? '✨' : '🫧', 9, { size: 5, spread: 13, up: true });
+          burst(x, y, tool.it === W.escova ? 'fx-brilho' : 'fx-bolha', 9, { size: 5, spread: 13, up: true });
           if (tool.it === W.sabonete) for (let i = 0; i < 3; i++) after(i * 250, () => bubble(x - 6 + i * 6));
           say(USE[tool.it.pt]);
         },
@@ -215,7 +215,7 @@
         const [x, y] = at(el);
         if (tapped) {
           sfx.pop();
-          burst(x, y, ['🫧', '✨'], 6, { size: 4, spread: 10 });
+          burst(x, y, ['fx-bolha', 'fx-brilho'], 6, { size: 4, spread: 10 });
           say(SAY.name(it), SAY.sound(it), english(it));
         }
         el.animate([{ transform: 'scale(1)', opacity: 1 }, { transform: 'scale(1.5)', opacity: 0 }], { duration: tapped ? 220 : 500 })

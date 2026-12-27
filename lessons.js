@@ -77,6 +77,29 @@ const fromCategory = (cat, pt) => CATEGORIES.find(c => c.id === cat).items.find(
   { pt: 'quarto', g: 'm', en: 'bedroom', place: true },
   { pt: 'casa de banho', g: 'f', en: 'bathroom', place: true },
   { pt: 'janela', g: 'f', en: 'window', place: true },
+  // Season 2: doing words, little phrases and feelings. They aren't things, so `idea` stops Pipo asking
+  // "Onde está…?" about them, and `ask` is the question he asks instead. `move` is what Pipo does.
+  { pt: 'salta', en: 'jump', bare: true, idea: true, move: 'jump', ask: L('Who is jumping?', 'Quem está a saltar?') },
+  { pt: 'dança', en: 'dance', bare: true, idea: true, move: 'dance', ask: L('Who is dancing?', 'Quem está a dançar?') },
+  { pt: 'corre', en: 'run', bare: true, idea: true, move: 'run', ask: L('Who is running?', 'Quem está a correr?') },
+  { pt: 'dorme', en: 'sleep', bare: true, idea: true, move: 'sleep', ask: L('Who is sleeping?', 'Quem está a dormir?') },
+  { pt: 'come', en: 'eat', bare: true, idea: true, move: 'eat', ask: L('Who is eating?', 'Quem está a comer?') },
+  { pt: 'mais', en: 'more', bare: true, idea: true },
+  { pt: 'acabou', en: 'all gone', bare: true, idea: true },
+  { pt: 'por favor', en: 'please', bare: true, idea: true },
+  { pt: 'obrigado', en: 'thank you', bare: true, idea: true },
+  { pt: 'contente', en: 'happy', bare: true, idea: true, ask: L('Who is happy?', 'Quem está contente?') },
+  { pt: 'triste', en: 'sad', bare: true, idea: true, ask: L('Who is sad?', 'Quem está triste?') },
+  { pt: 'zangado', en: 'cross', bare: true, idea: true, ask: L('Who is cross?', 'Quem está zangado?') },
+  { pt: 'cansado', en: 'tired', bare: true, idea: true, ask: L('Who is tired?', 'Quem está cansado?') },
+  // A day in Lisbon
+  { pt: 'elétrico', g: 'm', en: 'tram', vehicle: true, sound: 'Tlim, tlim!' },
+  { pt: 'gaivota', g: 'f', pl: 'gaivotas', en: 'seagull' },
+  { pt: 'pastel de nata', g: 'm', en: 'custard tart' },
+  { pt: 'castelo de areia', g: 'm', en: 'sandcastle' },
+  { pt: 'balde', g: 'm', en: 'bucket' },
+  { id: 'lisboa', pt: 'Lisboa', bare: true, en: 'Lisbon', place: true },
+  { pt: 'praia', g: 'f', en: 'beach', place: true },
 ].forEach(def);
 
 // ---------- What Pipo says in every adventure ----------
@@ -122,11 +145,28 @@ const LINES = {
   practise: L("Let's practice our words!", 'Vamos treinar as palavras!'),
   needAdventure: L("Let's go on an adventure first!", 'Primeiro, vamos à aventura!'),
   yourWords: L('Your words! Tap one to hear it.', 'As tuas palavras! Toca para ouvir.'),
+  yourTurn: L('Your turn! Say it!', 'Agora tu! Diz!'),
+  // Season 2
+  pipoDoes: L('Tap it, and Pipo does it!', 'Toca, e o Pipo faz!'),
+  youToo: L('Now you!', 'Agora tu!'),
+  bossIntro: L('You tell Pipo what to do!', 'Agora mandas tu no Pipo!'),
+  bossPick: L('What should Pipo do?', 'O que faz o Pipo?'),
+  danceIntro: L("Dance party! Do what Pipo does!", 'Festa da dança! Faz como o Pipo!'),
+  sayMore: L('Say: more!', 'Diz: mais!'),
+  moreYum: L('More cookies!', 'Mais bolachas!'),
+  moreBubbles: L('More bubbles!', 'Mais bolhas!'),
+  bubbleIntro: L("Pipo is blowing bubbles!", 'O Pipo vai fazer bolhas!'),
+  politeIntro: L('Our friends are asking nicely.', 'Os amigos pedem com jeitinho.'),
+  hug: L("Let's give a hug! Tap!", 'Vamos dar um abraço! Toca!'),
   exclaim: it => `${cap(SAY.name(it))}!`,
   showMe: it => `Mostra-me ${it.pt}!`,
   ride: it => `Vamos de ${it.pt}!`,
   wants: (who, it) => `${cap(withArticle(who))} quer ${withArticle(it)}!`,
   hello: it => `Olá, ${it.pt}!`,
+  wantsMore: who => `${cap(withArticle(who))} quer mais!`,
+  please: (who, it) => `${cap(it.pt)}, por favor!`,
+  bossSay: it => `Pipo, ${it.pt}!`,
+  feels: (who, f) => `${cap(withArticle(who))} está ${f.pt}!`,
 };
 
 // Things to do along with Pipo, out loud and with the whole body. `art` is the picture shown.
@@ -139,6 +179,8 @@ const DO = {
   olhos: { art: 'olhos', move: 'sleep', pt: 'Fecha os olhos!', en: 'Close your eyes!' },
   dentes: { art: 'escova de dentes', move: 'wave', pt: 'Lava os dentes!', en: 'Brush your teeth!' },
   sopra: { art: 'vela', move: 'blow', pt: 'Sopra as velas!', en: 'Blow out the candles!' },
+  salta: { art: 'salta', move: 'jump', pt: 'Salta!', en: 'Jump!' },
+  roda: { art: 'dança', move: 'dance', pt: 'Dá uma volta!', en: 'Turn around!' },
 };
 
 // ---------- The adventures, in the order they unlock ----------
@@ -155,6 +197,13 @@ const DO = {
 //   peek   hide and seek behind trees or doors
 //   ride   hop on a vehicle and go
 //   act    do it with Pipo (clap, stomp, blow…)
+//   command  a doing word: say it, tap it and Pipo does it, then the child does it too
+//   boss   the child picks what Pipo does
+//   dance  a dance party: Pipo calls the moves
+//   more   it runs out ("Acabou!") until the child asks for more, out loud or with a tap
+//   polite friends ask "…, por favor!" and say "Obrigado!"
+//   cheer  a friend is sad or cross until the child gives a hug
+// `home` is for the grown-ups: ways to use the words at home, shown after the adventure.
 const ADVENTURES = [
   {
     id: 'patinho', title: 'O patinho perdido', colour: '#ffb800', icon: 'patinho',
@@ -182,6 +231,7 @@ const ADVENTURES = [
     ],
     fox: L('The fox wants the little duck!', 'A raposa quer o patinho!'),
     end: [L('The little duck found his mommy!', 'O patinho encontrou a mamã!')],
+    home: ['Name animals in his books and toys: *Olha, uma vaca!* Then ask *Onde está a vaca?* and let him point.', 'Make the sounds together: *A vaca faz mu!* *O porco faz oinc!*'],
   },
   {
     id: 'piquenique', title: 'O piquenique', colour: '#ff5a5f', icon: 'cesto',
@@ -208,6 +258,7 @@ const ADVENTURES = [
     ],
     fox: L('The fox wants our basket!', 'A raposa quer o nosso cesto!'),
     end: [L('What a yummy picnic!', 'Que piquenique tão bom!'), 'Nham, nham!'],
+    home: ['At snack time, hold up two foods and ask *Queres maçã ou banana?* Wait a moment for him to choose out loud.', 'Say the word as you hand it over: *Leite!* *Água!* *Pão!*'],
   },
   {
     id: 'cores', title: 'As cores do arco-íris', colour: '#a855f7', icon: 'arco-íris',
@@ -232,6 +283,7 @@ const ADVENTURES = [
     ],
     fox: L('The fox wants our paints!', 'A raposa quer as nossas tintas!'),
     end: [L('The rainbow has its colors back!', 'O arco-íris já tem cores!')],
+    home: ['Sort blocks or crayons by colour together: *Este é vermelho! Este é azul!*', 'On walks, ask *De que cor é o carro?*, and answer it yourself if he doesn\'t yet.'],
   },
   {
     id: 'neve', title: 'O boneco de neve', colour: '#2fa8e8', icon: 'boneco de neve',
@@ -256,6 +308,7 @@ const ADVENTURES = [
     ],
     fox: L("The fox wants the snowman's scarf!", 'A raposa quer o cachecol!'),
     end: [L('What a happy snowman!', 'Que boneco de neve tão feliz!')],
+    home: ['At bath or dressing time: *Onde está o nariz?* and touch it together.', 'Play \'touch your…\': *olhos, nariz, boca, mãos, pés!*, faster and faster.'],
   },
   {
     id: 'festa', title: 'A festa de anos', colour: '#ff8a00', icon: 'bolo',
@@ -280,6 +333,7 @@ const ADVENTURES = [
     ],
     fox: L("The fox wants Teddy's present!", 'A raposa quer o presente!'),
     end: [L('Happy birthday, Teddy!', 'Parabéns, ursinho!')],
+    home: ['Count everything out loud: stairs, grapes, socks: *um, dois, três!*', 'Hold up fingers and ask *Mostra-me dois!*'],
   },
   {
     id: 'avo', title: 'Vamos visitar a avó', colour: '#22b55a', icon: 'comboio',
@@ -308,6 +362,7 @@ const ADVENTURES = [
     ],
     fox: L("The fox wants Grandma's flowers!", 'A raposa quer as flores da avó!'),
     end: [L("We made it to Grandma's house!", 'Chegámos a casa da avó!'), 'Olá, avó!'],
+    home: ['Point out vehicles on the street: *Olha, um autocarro!* *Lá vai o comboio!*', 'With toy cars, say the word every time one moves: *O carro! Vrum!*'],
   },
   {
     id: 'escondidas', title: 'Às escondidas', colour: '#ff2d6f', icon: 'avó',
@@ -333,6 +388,7 @@ const ADVENTURES = [
     ],
     fox: L("The fox wants Grandma's cookies!", 'A raposa quer as bolachas da avó!'),
     end: [L('We found everybody!', 'Encontrámos toda a gente!'), 'Beijinhos!'],
+    home: ['Play peekaboo with family words: *Onde está a mãe? Está aqui!*', 'Look at family photos and name everyone: *a avó, o avô, o bebé.*'],
   },
   {
     id: 'noite', title: 'Boa noite, Pipo', colour: '#5b5bd6', icon: 'lua',
@@ -359,11 +415,125 @@ const ADVENTURES = [
     ],
     fox: L("The fox wants Pipo's teddy!", 'A raposa quer o ursinho do Pipo!'),
     end: [L('Good night, Pipo!', 'Boa noite, Pipo!'), L('Sleep tight!', 'Dorme bem!')],
+    home: ['Make the words part of bedtime: *Vamos lavar os dentes! Vamos para a cama!*', 'Look out of the window together: *Olha a lua! Olha as estrelas!*'],
+  },
+  // ---------- Season 2: doing words, little phrases, feelings and a day in Lisbon ----------
+  {
+    id: 'mexer', title: 'Pipo, salta!', colour: '#ff7a00', icon: 'salta',
+    hero: 'balão', goal: 'urso', mapDecor: ['dança', 'tulipa'],
+    story: [
+      L("There's a dance party in the forest tonight!", 'Hoje há uma festa de dança na floresta!'),
+      L("Pipo doesn't know any moves yet.", 'O Pipo ainda não sabe dançar.'),
+      L("Let's learn them together!", 'Vamos aprender juntos!'),
+    ],
+    stops: [
+      { place: 'parque', world: 'park', steps: [
+        { do: 'command', words: ['salta', 'corre'] },
+        { do: 'boss', words: ['salta', 'corre'], rounds: 3 },
+      ] },
+      { place: 'floresta', world: 'forest', steps: [
+        { do: 'command', words: ['dança', 'dorme'] },
+        { do: 'find', words: ['salta', 'corre', 'dança', 'dorme'], rounds: 3 },
+      ] },
+      { place: 'festa', world: 'party', steps: [
+        { do: 'command', words: ['come'] },
+        { do: 'boss', words: ['salta', 'corre', 'dança', 'dorme', 'come'], rounds: 4 },
+        { do: 'dance', acts: ['salta', 'palmas', 'roda', 'pes', 'salta'] },
+      ] },
+    ],
+    fox: L('The fox wants the balloon!', 'A raposa quer o balão!'),
+    end: [L('Pipo can dance now!', 'O Pipo já sabe dançar!')],
+    home: ["Play 'Pipo diz' (Simon says): *Salta! Corre! Dorme!*, and do it together.",
+      'Say what he is doing as he does it: *Estás a saltar! Estás a correr!*'],
+  },
+  {
+    id: 'lanche', title: 'O lanche do urso', colour: '#c9772f', icon: 'prato',
+    hero: 'cesto', goal: 'urso', mapDecor: ['urso', 'bolachas'],
+    story: [
+      L('Bear is very hungry!', 'O urso tem muita fome!'),
+      L("Let's make him a snack.", 'Vamos fazer-lhe um lanche.'),
+      L('And we always ask nicely!', 'E pedimos sempre com jeitinho!'),
+    ],
+    stops: [
+      { place: 'cozinha', world: 'kitchen', steps: [
+        { do: 'meet', words: ['mais', 'acabou'] },
+        { do: 'more', friend: 'urso', rounds: 3 },
+      ] },
+      { place: 'casa', world: 'house', steps: [
+        { do: 'meet', words: ['por favor', 'obrigado'] },
+        { do: 'polite', friends: ['coelho', 'urso'], words: ['maçã', 'banana', 'pão', 'bolo', 'leite'],
+          rounds: [['coelho', 'maçã'], ['urso', 'bolo'], ['coelho', 'leite']] },
+      ] },
+      { place: 'jardim', world: 'garden', steps: [
+        { do: 'more', bubbles: true, rounds: 3 },
+      ] },
+    ],
+    fox: L("The fox wants Bear's cookies!", 'A raposa quer as bolachas do urso!'),
+    end: [L('Bear is full!', 'O urso está cheio!'), 'Obrigado!'],
+    home: ['At meals, pause before giving seconds and let him ask: *Mais!* Any try at the word counts.',
+      'Say *por favor* and *obrigado* yourself every time you hand him something; he will copy you.'],
+  },
+  {
+    id: 'sentir', title: 'Como te sentes?', colour: '#ff5fa2', icon: 'contente',
+    hero: 'ramo de flores', goal: 'coelho', mapDecor: ['triste', 'margarida'],
+    story: [
+      L('Our friends are having a funny day.', 'Os nossos amigos estão com um dia esquisito.'),
+      L('Some are sad, and some are cross.', 'Uns estão tristes, outros zangados.'),
+      L("Let's cheer them up!", 'Vamos animá-los!'),
+    ],
+    stops: [
+      { place: 'jardim', world: 'garden', steps: [
+        { do: 'meet', words: ['contente', 'triste'] },
+        { do: 'cheer', who: [['coelho', 'triste']] },
+      ] },
+      { place: 'floresta', world: 'forest', steps: [
+        { do: 'meet', words: ['zangado', 'cansado'] },
+        { do: 'find', words: ['contente', 'triste', 'zangado', 'cansado'], rounds: 3 },
+        { do: 'cheer', who: [['urso', 'zangado']] },
+      ] },
+      { place: 'casa', world: 'house', steps: [
+        { do: 'cheer', who: [['patinho', 'triste'], ['gato', 'cansado']] },
+        { do: 'act', acts: ['palmas'] },
+      ] },
+    ],
+    fox: L('The fox wants the flowers!', 'A raposa quer as flores!'),
+    end: [L('Everybody is happy now!', 'Agora estão todos contentes!')],
+    home: ['Name his feelings when they happen: *Estás triste? Vamos dar um abraço.*',
+      'Pull faces in the mirror together: *contente, triste, zangado, cansado.*'],
+  },
+  {
+    id: 'lisboa', title: 'Vamos a Lisboa!', colour: '#ffcf33', icon: 'elétrico',
+    hero: 'balde', goal: 'castelo de areia', mapDecor: ['gaivota', 'farol'],
+    story: [
+      L('Grandpa is taking us to Lisbon!', 'O avô vai levar-nos a Lisboa!'),
+      L("We'll ride the yellow tram,", 'Vamos andar de elétrico,'),
+      L('and then go to the beach!', 'e depois vamos à praia!'),
+    ],
+    stops: [
+      { place: 'lisboa', world: 'lisboa', steps: [
+        { do: 'meet', words: ['elétrico'] },
+        { do: 'ride', word: 'elétrico', y: 70 },
+        { do: 'meet', words: ['pastel de nata'] },
+        { do: 'give', friends: ['avô'], words: ['pastel de nata', 'maçã', 'pão'], rounds: [['avô', 'pastel de nata']] },
+      ] },
+      { place: 'mar', world: 'sea', steps: [
+        { do: 'meet', words: ['gaivota'] },
+        { do: 'count', word: 'gaivota', n: 3, y: 40 },
+      ] },
+      { place: 'praia', world: 'praia', steps: [
+        { do: 'meet', words: ['balde', 'castelo de areia'] },
+        { do: 'find', words: ['elétrico', 'pastel de nata', 'gaivota', 'balde', 'castelo de areia'], targets: ['castelo de areia', 'gaivota', 'balde'] },
+      ] },
+    ],
+    fox: L('The fox wants our bucket!', 'A raposa quer o balde!'),
+    end: [L('What a lovely day in Lisbon!', 'Que dia tão bom em Lisboa!'), 'Adeus, Lisboa!'],
+    home: ['If you visit Lisbon or the seaside, use the words there: *Olha o elétrico! Uma gaivota!*',
+      'Share a pastel de nata and say its name together: *pastel de nata!*'],
   },
 ];
 
 // The words an adventure teaches, in order.
-const taught = a => [...new Set(a.stops.flatMap(s => s.steps.filter(st => st.do === 'meet').flatMap(st => st.words)))];
+const taught = a => [...new Set(a.stops.flatMap(s => s.steps.filter(st => st.do === 'meet' || st.do === 'command').flatMap(st => st.words)))];
 
 // Everything the adventures can say, as [text, lang] pairs, for tools/make_voice.py.
 function lessonPhrases() {
@@ -380,6 +550,7 @@ function lessonPhrases() {
     add(LINES.exclaim(it)); add([it.en, 'en']); add(SAY.sound(it));
     if (it.colour) { add(SAY.where(it)); add(SAY.popAsk(it)); add(SAY.popRight(it)); }
     else if (it.n) add(LINES.showMe(it));
+    else if (it.idea) { add(it.ask); if (it.move) add(LINES.bossSay(it)); }
     else if (!it.place) { add(SAY.where(it)); add(SAY.thatIs(it)); }
     if (it.vehicle) add(LINES.ride(it));
     if (it.person) add(LINES.hello(it));
@@ -395,6 +566,9 @@ function lessonPhrases() {
       for (const step of stop.steps) {
         (step.say || []).forEach(add);
         if (step.do === 'give') step.rounds.forEach(([who, it]) => add(LINES.wants(word(who), word(it))));
+        if (step.do === 'polite') step.rounds.forEach(([who, it]) => add(LINES.please(word(who), word(it))));
+        if (step.do === 'more' && step.friend) add(LINES.wantsMore(word(step.friend)));
+        if (step.do === 'cheer') step.who.forEach(([who, f]) => { add(LINES.feels(word(who), word(f))); add(LINES.feels(word(who), word('contente'))); });
       }
     }
   }

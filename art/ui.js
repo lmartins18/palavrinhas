@@ -72,6 +72,7 @@ ART['fx-coração'] = () => `<path d="M50 88 Q10 62 10 36 Q10 14 30 14 Q44 14 50
   ${shine(30, 32, 7, 4, -40, .5)}`;
 ART['fx-nota'] = () => `<path d="M42 70 V18 L78 12 V28 L50 33" stroke="#a368f5" stroke-width="8" stroke-linejoin="round" fill="none"/>
   <ellipse cx="32" cy="72" rx="14" ry="11" transform="rotate(-20 32 72)" fill="#a368f5"/>`;
+ART['fx-z'] = () => `<path d="M26 22 H74 L30 78 H76" stroke="#7b6cf0" stroke-width="13" stroke-linecap="round" stroke-linejoin="round" fill="none"/>`;
 ART['fx-bolha'] = () => `<circle cx="50" cy="50" r="40" fill="#bfe8ff" opacity=".55"/><circle cx="50" cy="50" r="40" fill="none" stroke="#8fd3ff" stroke-width="4"/>
   ${shine(36, 34, 10, 6, -40, .8)}`;
 ART['fx-gota'] = () => `<path d="M50 8 Q78 48 78 64 Q78 90 50 90 Q22 90 22 64 Q22 48 50 8Z" fill="#59b8ff"/>${shine(38, 60, 5, 9, 10, .5)}`;

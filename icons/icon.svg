@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe066"/><stop offset="1" stop-color="#ffb000"/></linearGradient></defs>
+  <rect class="bg" width="200" height="200" rx="44" fill="url(#sky)"/>
+  <circle cx="100" cy="112" r="74" fill="#fff" opacity=".28"/>
+  <g transform="translate(100 108) scale(1.32) translate(-100 -64)">
+    <path d="M98 26 C88 2 70 8 84 30Z" fill="#ff3b30"/>
+    <path d="M100 24 C100 -2 114 2 110 28Z" fill="#ffcc00"/>
+    <path d="M102 28 C116 8 132 16 114 34Z" fill="#0a84ff"/>
+    <circle cx="100" cy="76" r="52" fill="#34c759"/>
+    <ellipse cx="62" cy="94" rx="8" ry="6" fill="#ffa8c0"/><ellipse cx="138" cy="94" rx="8" ry="6" fill="#ffa8c0"/>
+    <circle cx="80" cy="68" r="16" fill="#fff"/><circle cx="82" cy="70" r="8.5" fill="#1d1d1f"/><circle cx="85.5" cy="66" r="3" fill="#fff"/>
+    <circle cx="120" cy="68" r="16" fill="#fff"/><circle cx="122" cy="70" r="8.5" fill="#1d1d1f"/><circle cx="125.5" cy="66" r="3" fill="#fff"/>
+    <path d="M89 100 Q100 105 111 100 Q107 118 100 120 Q93 118 89 100Z" fill="#d97706"/>
+    <path d="M85 90 Q100 81 115 90 Q109 108 100 112 Q91 108 85 90Z" fill="#ff9f0a"/>
+  </g>
+</svg>

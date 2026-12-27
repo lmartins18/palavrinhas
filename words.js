@@ -72,7 +72,8 @@ CATEGORIES.find(c => c.id === 'cores').items = COLOURS.map(c => ({ ...c, g: 'm',
 
 const PRAISE = ['Muito bem!', 'Boa!', 'Fantástico!', 'Excelente!', 'Isso mesmo!', 'Que bom!'];
 const NUM = { m: ['um', 'dois', 'três', 'quatro', 'cinco'], f: ['uma', 'duas', 'três', 'quatro', 'cinco'] };
-const STICKERS = ['🦄', '🌈', '🚀', '🐬', '🦋', '🌻', '🍦', '⭐', '🎈', '🐢', '🦊', '🐙', '🍭', '🧸', '🐞', '🐳', '🦒', '🐼', '🎨', '🌙', '🦖', '🍉', '🚁', '🎂'];
+// Bonus stickers won in the free-play rooms (drawings in art/*.js).
+const STICKERS = ['borboleta', 'girassol', 'ursinho', 'peixe', 'sapo', 'coruja', 'pinguim', 'abelha', 'cogumelo', 'concha', 'helicóptero', 'gaivota', 'tulipa', 'morango', 'pato-borracha', 'estrela'];
 
 const article = it => it.plural ? (it.g === 'f' ? 'as' : 'os') : (it.g === 'f' ? 'a' : 'o');
 const withArticle = it => `${article(it)} ${it.pt}`;
@@ -147,7 +148,8 @@ function allPhrases() {
       }
     }
   }
-  for (let n = 0; n <= STICKERS.length; n++) add(SAY.book(n));
+  const adventures = typeof ADVENTURES === 'undefined' ? 0 : ADVENTURES.length;
+  for (let n = 0; n <= STICKERS.length + adventures; n++) add(SAY.book(n));
   // The adventures (lessons.js) list their own sentences.
   if (typeof lessonPhrases === 'function') for (const [text, lang] of lessonPhrases()) add(text, lang);
   return [...out.values()];

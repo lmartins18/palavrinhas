@@ -9,6 +9,11 @@ const progress = () => state.saved.progress;
 const stat = id => (progress().words[id] ||= { seen: 0, right: 0, wrong: 0 });
 function noteSeen(it) { stat(it.id).seen++; store.save(); }
 function noteAnswer(it, firstTry) { stat(it.id)[firstTry ? 'right' : 'wrong']++; store.save(); }
+// The days he played, for the grown-ups' report (the last couple of months are plenty).
+function noteDay() {
+  const today = new Date().toLocaleDateString('en-CA'), days = progress().days ||= [];
+  if (days.at(-1) !== today) { days.push(today); progress().days = days.slice(-60); store.save(); }
+}
 // 0: not met yet, 1: met, 2: found it, 3: found it first time, again and again.
 function level(id) {
   const s = progress().words[id];
@@ -19,7 +24,8 @@ function level(id) {
 const isDone = a => !!progress().done[a.id];
 const isOpen = i => state.saved.unlockAll || i === 0 || isDone(ADVENTURES[i - 1]);
 const nextUp = () => { const i = ADVENTURES.findIndex((a, k) => isOpen(k) && !isDone(a)); return i < 0 ? null : i; };
-const knownWords = (upTo = ADVENTURES.length) => ADVENTURES.slice(0, upTo).flatMap(taught).filter(id => level(id) > 0).map(word);
+// Words met so far that Pipo can ask about ("mais" or "obrigado" can't be pointed at, so they stay out).
+const knownWords = (upTo = ADVENTURES.length) => ADVENTURES.slice(0, upTo).flatMap(taught).filter(id => level(id) > 0).map(word).filter(it => !it.idea || it.ask);
 function progressNote() {
   const ids = ADVENTURES.flatMap(taught);
   const met = ids.filter(id => level(id) > 0).length, well = ids.filter(id => level(id) === 3).length;
@@ -120,6 +126,9 @@ function openMap({ hello = false } = {}) {
   } else {
     say(...(hello ? [LINES.hi, LINES.itsMe] : []), LINES.adventure);
   }
+  // Then the card for the grown-ups: today's words and ways to use them at home.
+  // (Only while the map is still up: not over the next adventure if he has already started it.)
+  if (done != null && done >= 0) setTimeout(() => { if ($('#map').classList.contains('active')) showCoach(ADVENTURES[done]); }, next != null && next !== done ? 4600 : 1800);
 }
 const goMap = () => openMap();
 function tapNode(i, node) {
@@ -221,6 +230,16 @@ const WORLDS = {
       ${Array.from({ length: 17 }, (_, i) => `<rect x="${i * 6}" y="77" width="2.4" height="12" rx=".6" fill="#9a6337"/>`).join('')}
       <rect y="79" width="100" height="1.6" fill="#7b7490"/><rect y="86" width="100" height="1.6" fill="#7b7490"/>`,
     decor: [...DAY, ['estação', 14, 60, 26], ['planta', 92, 60, 10]] },
+  // Lisbon: tiled houses up the hills, cobbles and the tram line.
+  lisboa: { sky: SKY, svg: hill(46, '#f3d9a4') + `<rect y="62" width="100" height="38" fill="#e9e1d4"/>
+      ${Array.from({ length: 14 }, (_, i) => `<path d="M${i * 8} 70 q4 -2 8 0 M${i * 8 + 4} 80 q4 -2 8 0 M${i * 8} 90 q4 -2 8 0" stroke="#d3c7b4" stroke-width=".8" fill="none"/>`).join('')}
+      <rect y="84" width="100" height="1.4" fill="#8a8297"/><rect y="88" width="100" height="1.4" fill="#8a8297"/><rect y="2" width="100" height=".5" fill="#5d5670"/>`,
+    decor: [['nuvem', 30, 20, 12, 'drift'], ['sol', 90, 22, 14, 'breathe'], ['casa-lisboa', 7, 66, 24], ['casa-lisboa', 24, 60, 20], ['casa-lisboa', 79, 62, 22],
+      ['casa-lisboa', 95, 68, 24], ['gaivota', 60, 30, 7, 'idle-bob']] },
+  praia: { sky: SKY, svg: `<rect y="46" width="100" height="20" fill="#3d9be8"/><rect y="46" width="100" height="4" fill="#59b8ff"/>${ripples(56, '#8fd0ff', [12, 40, 70])}
+      <path d="M0 64 Q50 58 100 64 V100 H0Z" fill="#f6dca0"/><path d="M0 64 Q25 61 50 63 Q75 65 100 63" stroke="#fff" stroke-width="1.6" fill="none" opacity=".8"/>
+      <path d="M0 92 Q50 86 100 93 V100 H0Z" fill="#efcd85"/>`,
+    decor: [...DAY, ['farol', 92, 56, 22], ['guarda-sol', 12, 82, 26], ['concha', 30, 97, 7], ['concha', 74, 95, 6], ['gaivota', 46, 30, 7, 'idle-bob']] },
   garden: { sky: SKY, svg: GRASS, decor: [...DAY, ['casinha', 86, 66, 30], ['cerca', 22, 74, 26], ['girassol', 6, 80, 14], ['tulipa', 30, 99, 7], ['margarida', 68, 99, 7], ['borboleta', 56, 36, 6, 'idle-bob']] },
   bedroom: { sky: '#d6dcff', svg: room('#d6dcff', '#b9a6ee', 74) + `<rect x="40" y="12" width="22" height="30" rx="2" fill="#fff"/><rect x="42" y="14" width="18" height="26" fill="#283075"/>
       <ellipse cx="54" cy="91" rx="28" ry="5" fill="#a48fe0"/>`,
@@ -260,7 +279,7 @@ function tapOn(r, els, { prompt = null, hint = null } = {}) {
     }, pace(1000));
     const onTap = ev => { ev.preventDefault(); ev.stopPropagation(); finish(ev.currentTarget); };
     els.forEach(e => e.addEventListener('pointerdown', onTap));
-    r.waiting = { els, hint, again() { quiet = 0; if (prompt) say(...prompt); }, cancel: () => finish(null, new Halt()) };
+    r.waiting = { els, hint, again() { quiet = 0; if (prompt) say(...prompt); }, take: e => finish(e), cancel: () => finish(null, new Halt()) };
     function finish(e, err) {
       clearInterval(tick);
       els.forEach(x => x.removeEventListener('pointerdown', onTap));
@@ -275,14 +294,47 @@ document.querySelectorAll('#adv .pipo').forEach(p => p.addEventListener('pointer
   if (run && run.waiting) run.waiting.again();
 }));
 
-// Pipo's "your turn!": he cups his ear and waits for the child to say it out loud.
+// Pipo's "your turn!": he cups his ear and waits for the child to say it out loud. With the microphone
+// on he waits until he hears him (the waves follow his voice) and asks once more if he stays quiet;
+// without it he just gives him a moment. Either way the adventure carries on.
 async function listen(r, it = null, ms = 3200, pic = null) {
   const b = $('#adv .bubble');
   const said = it ? `<span class="said">${artHTML(it)}<span>${it.pt}</span></span>` : pic ? `<span class="said">${art(pic)}</span>` : '';
   b.innerHTML = `<span class="ear">${art('ui-ouvido')}</span>${said}<span class="waves"><i></i><i></i><i></i></span>`;
   b.classList.add('on');
+  b.classList.toggle('mic', !!ears.meter);
   pipos().forEach(p => p.classList.add('listening'));
-  try { await rest(r, ms); } finally { b.classList.remove('on'); pipos().forEach(p => p.classList.remove('listening')); }
+  const show = lvl => b.style.setProperty('--lvl', lvl.toFixed(2));
+  music.duck(true);
+  try {
+    let heard = await ears.hear(pace(6000), show, () => r !== run);
+    if (heard === false) {
+      await speak(r, LINES.yourTurn);
+      music.duck(true);
+      heard = await ears.hear(pace(5000), show, () => r !== run);
+    }
+    alive(r);
+    if (heard === null) await rest(r, ms);
+    else if (heard) {
+      b.classList.add('heard');
+      const { x, y } = centreOf(b);
+      sfx.chime(1318.5); burst(x, y, ['fx-estrela', 'fx-brilho'], 7, { size: 5, spread: 12 });
+      await rest(r, 800); // let him finish the word
+    }
+  } finally {
+    music.duck(false);
+    b.classList.remove('on', 'mic', 'heard'); pipos().forEach(p => p.classList.remove('listening'));
+  }
+}
+// A tap on one of `els`, or (with the microphone on) saying it out loud, whichever comes first.
+function tapOrSay(r, els, opts) {
+  const tap = tapOn(r, els, opts), w = r.waiting;
+  if (ears.meter) {
+    (async () => {
+      while (r.waiting === w) if (await ears.hear(pace(30000), () => {}, () => r.waiting !== w) && r.waiting === w) w.take(els[0]);
+    })();
+  }
+  return tap;
 }
 
 const popIn = (e, delay = 0) => e.animate([{ transform: 'scale(0)' }, { transform: 'scale(1.12)', offset: .7 }, { transform: 'none' }],
@@ -356,7 +408,8 @@ async function cheer(r, it, e) {
   burst(x, y, ['fx-estrela', 'fx-brilho', 'fx-coração'], 10, { size: 6, spread: 18 });
   await speak(r, pick(PRAISE), LINES.exclaim(it));
 }
-const wrongLine = it => (it.colour || it.n ? LINES.exclaim(it) : SAY.thatIs(it));
+const wrongLine = it => (it.colour || it.n || it.idea ? LINES.exclaim(it) : SAY.thatIs(it));
+const askFor = it => (it.n ? LINES.showMe(it) : it.ask || SAY.where(it));
 // Keep asking until the right one is tapped; a wrong one says what it is. Returns the right one.
 async function choose(r, els, target, ask) {
   const right = els.find(e => e.word === target);
@@ -376,10 +429,13 @@ async function choose(r, els, target, ask) {
 }
 // One "Onde está…?" round with cards: returns the right card, still on screen.
 async function quiz(r, target, pool, { choices = 3, size = 27, skin = '', many = null } = {}) {
-  const cards = shuffle([target, ...others(pool, target, choices - 1)]).map(it => card(it, { size, skin, many, label: !many }));
+  // The wrong answers are the same kind of word when there are enough: numbers with numbers, feelings with feelings.
+  const kind = it => (it.n ? 'n' : it.colour ? 'colour' : it.idea ? (it.move ? 'move' : it.ask ? 'feel' : 'idea') : 'thing');
+  const alike = pool.filter(it => kind(it) === kind(target));
+  const cards = shuffle([target, ...others(alike.length >= choices ? alike : pool, target, choices - 1)]).map(it => card(it, { size, skin, many, label: !many }));
   const box = row(cards);
   if (skin === 'stone') box.classList.add('low');
-  const right = await choose(r, cards, target, target.n ? [LINES.showMe(target)] : [SAY.where(target)]);
+  const right = await choose(r, cards, target, [askFor(target)]);
   await cheer(r, target, right);
   return { right, cards, box };
 }
@@ -648,7 +704,240 @@ const STEPS = {
       if (c) await vanish(c);
     }
   },
+
+  // A doing word: look, say it together, tap it (or say it) and Pipo does it, then the child does it too.
+  async command(r, step) {
+    for (const id of step.words) {
+      const it = word(id), c = card(it, { size: 36 });
+      part('adv-center').append(c);
+      popIn(c); sfx.pop();
+      await speak(r, LINES.look, LINES.exclaim(it), english(it));
+      await speak(r, LINES.sayWith, LINES.exclaim(it));
+      await listen(r, it);
+      await speak(r, pick(PRAISE));
+      c.classList.add('glow');
+      say(LINES.pipoDoes);
+      await tapOrSay(r, [c], { prompt: [LINES.pipoDoes] });
+      c.classList.remove('glow');
+      noteSeen(it);
+      say(LINES.exclaim(it));
+      await perform(r, it);
+      sfx.squeak(); pipoDo('giggle', 650);
+      // His turn to do it, while the music plays.
+      await speak(r, LINES.youToo, LINES.exclaim(it));
+      pipoDo('dancing', pace(2600));
+      [523, 659, 784, 659].forEach((f, k) => tone(f, k * .5, .3, { type: 'triangle', gain: .1 }));
+      await rest(r, 2600);
+      sfx.yay();
+      await speak(r, pick(PRAISE));
+      await toTray(c, it);
+      alive(r);
+    }
+  },
+
+  // He's the boss: he picks a card and Pipo does it.
+  async boss(r, step) {
+    await speak(r, LINES.bossIntro);
+    const pool = step.words.map(word);
+    for (let k = 0; k < (step.rounds || 3); k++) {
+      const cards = shuffle(pool).slice(0, 3).map(it => card(it, { size: 24 }));
+      const box = row(cards);
+      say(LINES.bossPick);
+      const tapped = await tapOn(r, cards, { prompt: [LINES.bossPick] });
+      const it = tapped.word;
+      tapped.classList.add('glow'); act(tapped, 'jump', 500); sfx.tap();
+      noteSeen(it);
+      await speak(r, LINES.bossSay(it));
+      await perform(r, it);
+      await vanish(...cards);
+      box.remove();
+    }
+  },
+
+  // Dance party: party music and lights, Pipo calls the moves and everybody does them.
+  async dance(r, step) {
+    music.mode = 'party'; music.set(music.level());
+    part('disco').classList.add('on');
+    try {
+      await speak(r, LINES.danceIntro);
+      for (const id of step.acts) {
+        const d = DO[id], c = card({ id: d.art, pt: d.pt }, { size: 30 });
+        part('adv-center').append(c); popIn(c);
+        pipoDo('dancing', pace(3000));
+        await speak(r, d.pt, EN(d.en));
+        act(c, d.move === 'jump' ? 'jump' : 'wiggle', 700);
+        await rest(r, 2400);
+        const { x, y } = centreOf(c);
+        sfx.yay(); burst(x, y, ['fx-estrela', 'fx-nota', 'fx-confete'], 8, { size: 5, spread: 18 });
+        await vanish(c);
+      }
+      confetti();
+      await speak(r, pick(PRAISE));
+    } finally {
+      music.mode = 'calm'; music.set(music.level());
+      part('disco').classList.remove('on');
+    }
+  },
+
+  // "Mais!": it runs out ("Acabou!") until he asks for more, out loud or by tapping "mais". Either
+  // Bear's cookies, or bubbles from Pipo that he can pop.
+  async more(r, step) {
+    const mais = word('mais'), acabou = word('acabou');
+    let friend = null, plate = null;
+    if (step.bubbles) {
+      await speak(r, LINES.bubbleIntro);
+      await blowBubbles(r);
+    } else {
+      friend = actor(step.friend, 76, 82, 32);
+      plate = actor('prato', 50, 86, 24, { idle: null });
+      popIn(friend); popIn(plate);
+    }
+    const btn = card(mais, { size: 28 }), box = row([btn]);
+    btn.classList.add('soft');
+    for (let k = 0; k < (step.rounds || 3); k++) {
+      if (friend) {
+        // Bear gobbles the lot.
+        for (let bite = 0; bite < 3; bite++) { act(friend, 'squash', 300); sfx.chomp(); await rest(r, 420); }
+        plate.innerHTML = art('prato-vazio');
+        const { x, y } = centreOf(plate);
+        burst(x, y - 4, 'fx-brilho', 4, { size: 3, spread: 8 });
+      }
+      await speak(r, LINES.exclaim(acabou));
+      if (friend) await speak(r, LINES.wantsMore(word(step.friend)));
+      btn.classList.remove('soft'); btn.classList.add('glow');
+      say(LINES.sayMore);
+      await tapOrSay(r, [btn], { prompt: [LINES.sayMore], hint: btn });
+      btn.classList.remove('glow'); btn.classList.add('soft');
+      noteAnswer(mais, true); noteSeen(acabou);
+      act(btn, 'jump', 500); sfx.magic();
+      await speak(r, LINES.exclaim(mais));
+      if (friend) {
+        plate.innerHTML = art('prato'); act(plate, 'grow', 500);
+        const { x, y } = centreOf(plate);
+        burst(x, y - 10, ['fx-estrela', 'fx-coração'], 6, { size: 4, spread: 12, up: true });
+        await speak(r, LINES.moreYum);
+      } else {
+        say(LINES.moreBubbles);
+        await blowBubbles(r);
+      }
+    }
+    if (friend) {
+      act(friend, 'jump', 700);
+      await speak(r, LINES.exclaim(word('obrigado')));
+    }
+    await vanish(btn, ...[friend, plate].filter(Boolean));
+    box.remove();
+  },
+
+  // Friends ask nicely ("Maçã, por favor!"), he gives it, they say "Obrigado!" and so does he.
+  async polite(r, step) {
+    const friends = el('div', 'friends');
+    const who = {};
+    for (const id of step.friends) { who[id] = el('div', 'friend idle-bob', art(id)); friends.append(who[id]); }
+    part('adv-center').append(friends);
+    Object.values(who).forEach((f, i) => popIn(f, i * 150));
+    await speak(r, LINES.politeIntro);
+    const pool = step.words.map(word), thanks = word('obrigado');
+    for (const [fid, food] of step.rounds) {
+      const it = word(food), f = who[fid];
+      act(f, 'hop', 600);
+      const cards = shuffle([it, ...others(pool, it, 2)]).map(o => card(o, { size: 22 }));
+      const box = row(cards);
+      const right = await choose(r, cards, it, [LINES.please(word(fid), it)]);
+      noteSeen(word('por favor'));
+      await flyTo(right, f, .3);
+      right.style.visibility = 'hidden';
+      sfx.chomp(); act(f, 'jump', 700);
+      const { x, y } = centreOf(f);
+      burst(x, y - 8, 'fx-coração', 6, { size: 5, spread: 12, up: true });
+      await speak(r, LINES.exclaim(thanks));
+      await vanish(...cards);
+      box.remove();
+      await speak(r, LINES.sayWith, LINES.exclaim(thanks));
+      await listen(r, thanks);
+      noteSeen(thanks);
+      await speak(r, pick(PRAISE));
+    }
+    await vanish(friends);
+  },
+
+  // A friend is sad (or cross, or tired) until he gives them a hug.
+  async cheer(r, step) {
+    for (const [fid, feeling] of step.who) {
+      const friend = word(fid), f = actor(fid, 62, 84, 34);
+      const mood = el('div', 'mood', art(feeling));
+      f.append(mood);
+      popIn(f);
+      await speak(r, LINES.feels(friend, word(feeling)));
+      f.classList.add('glow');
+      say(LINES.hug);
+      await tapOn(r, [f], { prompt: [LINES.hug], hint: f });
+      f.classList.remove('glow');
+      const { x, y } = centreOf(f);
+      sfx.yay(); act(f, 'jump', 700);
+      burst(x, y - 6, 'fx-coração', 9, { size: 5, spread: 16, up: true });
+      mood.innerHTML = art('contente'); act(mood, 'grow', 500);
+      noteSeen(word(feeling)); noteSeen(word('contente'));
+      await speak(r, LINES.feels(friend, word('contente')));
+      await rest(r, 500);
+      await vanish(f);
+    }
+  },
 };
+
+// Pipo does a doing word: jumps, runs off and back, dances, falls asleep or munches.
+async function perform(r, it) {
+  const g = part('adv-guide'), { x, y } = centreOf(g);
+  if (it.move === 'jump') {
+    for (let k = 0; k < 2; k++) { sfx.boing(); await act(g, 'jump', pace(650)); }
+  } else if (it.move === 'run') {
+    const steps = setInterval(sfx.step, 170);
+    await g.animate([{ transform: 'none' }, { transform: 'translateX(90vw) rotate(8deg)', offset: .42 }, { transform: 'translateX(90vw)', opacity: 0, offset: .43 },
+      { transform: 'translateX(-45vw)', opacity: 0, offset: .5 }, { transform: 'translateX(-45vw)', opacity: 1, offset: .51 }, { transform: 'none' }],
+      { duration: pace(2200), easing: 'ease-in-out' }).finished.catch(() => {});
+    clearInterval(steps);
+  } else if (it.move === 'dance') {
+    pipoDo('dancing', pace(2400));
+    [523, 659, 784, 1047, 784, 659].forEach((f, k) => tone(f, k * .32, .25, { type: 'triangle', gain: .12 }));
+    for (let k = 0; k < 3; k++) setTimeout(() => burst(x, y - 18, 'fx-nota', 3, { size: 5, spread: 14, up: true }), pace(k * 700));
+    await rest(r, 2400);
+  } else if (it.move === 'sleep') {
+    pipoDo('sleeping', pace(2800));
+    for (let k = 0; k < 3; k++) {
+      setTimeout(() => {
+        tone(110, 0, .7, { type: 'sine', to: 80, gain: .12 });
+        fx(x + 6, y - 22, 'fx-z', [{ transform: 'translate(0, 0) scale(.5)', opacity: 1 }, { transform: 'translate(6vmin, -14vmin) scale(1.2)', opacity: 0 }], { size: 6, ms: 1400 });
+      }, pace(k * 850));
+    }
+    await rest(r, 2800);
+  } else if (it.move === 'eat') {
+    const snack = el('div', 'snack', art('bolachas'));
+    g.append(snack);
+    for (let k = 0; k < 3; k++) { sfx.chomp(); act(g, 'squash', 300); burst(x - 4, y - 8, 'fx-brilho', 2, { size: 3, spread: 6 }); await rest(r, 450); }
+    snack.remove();
+    sfx.yay();
+  }
+  alive(r);
+}
+// Bubbles float up from Pipo; tap one and it pops.
+async function blowBubbles(r, n = 9) {
+  const { x, y } = centreOf(part('adv-guide'));
+  for (let k = 0; k < n; k++) {
+    const b = actor('fx-bolha', x + 6, y - 14, 11 + Math.random() * 7, { idle: null });
+    const dx = 10 + Math.random() * 70, dy = 30 + Math.random() * 40;
+    const fly = b.animate([{ transform: 'scale(.2)' }, { transform: `translate(${dx}vw, -${dy}vh) scale(1)` }], { duration: pace(3200 + Math.random() * 1500), easing: 'ease-out', fill: 'forwards' });
+    fly.finished.then(() => b.remove(), () => b.remove());
+    b.addEventListener('pointerdown', ev => {
+      ev.stopPropagation();
+      const p = centreOf(b);
+      sfx.pop(); burst(p.x, p.y, 'fx-brilho', 4, { size: 3, spread: 6 });
+      b.remove();
+    });
+    sfx.whoosh();
+    await rest(r, 260);
+  }
+  await rest(r, 2200);
+}
 function blowOut() {
   sfx.whoosh();
   document.querySelectorAll('#adv .candle').forEach((c, i) => setTimeout(() => {
@@ -860,6 +1149,8 @@ function startAdventure(i) {
   const a = ADVENTURES[i];
   const r = run = { a, waiting: null };
   const from = Math.min(progress().at[a.id] || 0, a.stops.length);
+  ears.open();
+  noteDay();
   openAdventureScreen(a.colour, a.hero);
   setWorld(a.stops[Math.min(from, a.stops.length - 1)].world);
   setTrail(a, from || -1);
@@ -870,6 +1161,7 @@ function startPractice() {
   const known = knownWords();
   if (known.length < 2) { say(LINES.needAdventure); setTimeout(goMap, 2200); return; }
   const r = run = { practice: true, waiting: null };
+  ears.open();
   openAdventureScreen('#22b55a', null);
   setWorld('meadow');
   (async () => {
@@ -892,6 +1184,7 @@ function leaveAdventure() {
   const r = run;
   run = null;
   if (r && r.waiting) r.waiting.cancel();
+  ears.close();
   say();
   clearStage();
   part('adv-tray').innerHTML = '';

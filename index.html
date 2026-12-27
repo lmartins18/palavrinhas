@@ -9,7 +9,9 @@
 <meta name="apple-mobile-web-app-title" content="Palavrinhas">
 <meta name="theme-color" content="#2d1b69">
 <title>Palavrinhas</title>
-<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🦜</text></svg>">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
 <style>
 :root {
   --ink: #2d1b69;
@@ -62,6 +64,8 @@ button { font: inherit; color: inherit; border: 0; background: none; padding: 0;
 @keyframes breathe { 50% { transform: scale(1.03, .98); } }
 @keyframes blink { 0%, 93%, 100% { transform: scaleY(0); } 96% { transform: scaleY(1); } }
 @keyframes jaw { to { transform: translateY(18%) rotate(4deg); } }
+/* With a recording playing, the beak opens as wide as the voice is loud. */
+.pipo.lipsync .jaw { animation: none; transform: translateY(calc(var(--open, 0) * 22%)) rotate(calc(var(--open, 0) * 5deg)); }
 @keyframes nod { to { transform: rotate(-5deg) translateY(2%); } }
 @keyframes dance { from { transform: rotate(-9deg) translateY(0); } to { transform: rotate(9deg) translateY(-7%); } }
 @keyframes flapL { to { transform: rotate(28deg); } }
@@ -122,7 +126,7 @@ button { font: inherit; color: inherit; border: 0; background: none; padding: 0;
   align-items: center; justify-content: center; gap: .5vmin; transition: transform .12s;
 }
 .portal:active { transform: scale(.93); }
-.portal .pic { font-size: 15vmin; line-height: 1; }
+.portal .pic { width: 17vmin; height: 17vmin; }
 .portal .label { font-size: 4.4vmin; font-weight: 800; }
 .portal.wiggle { animation: giggle .6s ease; }
 
@@ -157,7 +161,7 @@ button { font: inherit; color: inherit; border: 0; background: none; padding: 0;
 .hud > * { pointer-events: auto; }
 .hud .right { display: flex; gap: 2.5vmin; }
 .stars { display: flex; gap: 1.5vmin; font-size: 6vmin; background: rgba(255, 255, 255, .6); padding: 1vmin 2.5vmin; border-radius: 99vmin; }
-.stars span { opacity: .25; transition: opacity .3s, transform .3s; }
+.stars span { width: 6vmin; height: 6vmin; opacity: .25; transition: opacity .3s, transform .3s; }
 .stars span.on { opacity: 1; transform: scale(1.25); }
 #scene .pipo-corner .pipo, #scene .pipo-corner .pipo * { pointer-events: none; }
 #scene .pipo-corner .pipo :is(path, ellipse, circle, rect) { pointer-events: visiblePainted; }
@@ -228,6 +232,14 @@ button { font: inherit; color: inherit; border: 0; background: none; padding: 0;
 .many { display: flex; flex-wrap: wrap; justify-content: center; align-content: center; gap: 3%; width: 100%; height: 100%; }
 .many .pic { width: 31%; height: 31%; }
 .friends { display: flex; gap: 14vmin; }
+/* How a friend feels, in a little face bubble above them. */
+.mood { position: absolute; left: 50%; bottom: 88%; translate: -50% 0; width: 46%; height: 46%; padding: 4%; border-radius: 50%; background: #fff;
+  box-shadow: 0 .8vmin 0 rgba(45, 27, 105, .18); }
+/* Pipo's snack while he munches. */
+.adv-guide .snack { position: absolute; left: 58%; top: 34%; width: 34%; height: 34%; animation: munch .45s ease-in-out infinite; }
+@keyframes munch { 50% { transform: scale(.8) rotate(-8deg); } }
+/* "Mais" waits quietly until it's time to ask. */
+.card.soft { opacity: .55; scale: .9; transition: opacity .3s, scale .3s; }
 .friend { width: 26vmin; height: 26vmin; }
 .snowman { position: relative; width: 36vmin; height: 36vmin; }
 .snowman .part { position: absolute; inset: 0; opacity: 0; transform: scale(.4); transition: opacity .3s, transform .45s cubic-bezier(.2, 1.6, .4, 1); }
@@ -267,6 +279,10 @@ button { font: inherit; color: inherit; border: 0; background: none; padding: 0;
 .waves i:nth-child(2) { animation-delay: .15s; }
 .waves i:nth-child(3) { animation-delay: .3s; }
 @keyframes wave { from { transform: scaleY(.25); } }
+.bubble.mic .waves i { animation: none; transform: scaleY(calc(.2 + var(--lvl, 0) * .8)); transition: transform .08s; }
+.bubble.heard { animation: heard .5s ease; }
+.bubble.heard .ear { animation: none; transform: scale(1.3) rotate(-14deg); }
+@keyframes heard { 30% { transform: scale(1.18) rotate(-3deg); } 60% { transform: scale(.96); } }
 
 .adv-tray { position: absolute; z-index: 88; right: max(2.5vmin, env(safe-area-inset-right)); bottom: max(2vmin, env(safe-area-inset-bottom));
   display: flex; flex-wrap: wrap-reverse; justify-content: flex-end; gap: 1.4vmin; max-width: 64vmin; }
@@ -349,6 +365,42 @@ button { font: inherit; color: inherit; border: 0; background: none; padding: 0;
 #settings .row button.primary { background: var(--ink); color: #fff; }
 #settings .note { font-size: 14px; color: #6b5a9c; margin: 8px 0 0; }
 
+/* ---------- Grown-ups: the tips after an adventure, progress, family voices ---------- */
+.sheet { display: none; position: fixed; inset: 0; z-index: 210; background: rgba(45, 27, 105, .55); align-items: center; justify-content: center; padding: 16px; font-size: 16px; }
+.sheet.on { display: flex; animation: popin .3s ease-out; }
+.sheet .panel { background: #fff; border-radius: 20px; padding: 20px 24px; width: min(760px, 100%); max-height: 100%; overflow-y: auto; touch-action: pan-y; box-shadow: 0 10px 40px rgba(0, 0, 0, .3); }
+.sheet h2 { margin: 0 0 4px; font-size: 22px; }
+.sheet h3 { display: flex; align-items: center; gap: 8px; margin: 18px 0 8px; font-size: 17px; }
+.sheet h3 .pic { width: 30px; height: 30px; }
+.sheet h3 .state { margin-left: auto; font-size: 13px; font-weight: 700; color: #22a04f; }
+.sheet h3 .state.todo { color: #a59cc2; }
+.sheet .note { font-size: 14px; color: #6b5a9c; margin: 4px 0 10px; }
+.sheet .row { display: flex; gap: 10px; flex-wrap: wrap; justify-content: flex-end; margin-top: 16px; }
+.sheet .row button { padding: 10px 16px; border-radius: 12px; background: #efeaff; font-weight: 700; }
+.sheet .row button.primary { background: var(--ink); color: #fff; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip { display: flex; align-items: center; gap: 8px; padding: 4px 12px 4px 4px; border-radius: 14px; background: #f7f4ff; border: 2px solid #ece6ff; text-align: left; }
+.chip .pic, .chip .blob, .chip .num { width: 40px; height: 40px; font-size: 26px; flex: none; }
+.chip .num .dots { display: none; }
+.chip b { display: block; font-size: 16px; }
+.chip small { display: block; font-size: 12px; color: #8a7fb0; }
+.chip .lv { display: flex; gap: 1px; margin-top: 2px; }
+.chip .lv .pic { width: 13px; height: 13px; opacity: .2; }
+.chip .lv .pic.on { opacity: 1; }
+.tips { margin: 6px 0 0; padding-left: 20px; line-height: 1.45; }
+.tips li { margin: 6px 0; }
+.tips i { color: #6d3fd8; font-style: normal; font-weight: 700; }
+#coach .panel { border: 6px solid var(--c, #ffb800); }
+#coach .big { display: flex; align-items: center; gap: 12px; }
+#coach .big .pic { width: 56px; height: 56px; }
+.fam { display: flex; align-items: center; gap: 10px; padding: 6px 0; border-bottom: 1px solid #f1edfa; }
+.fam .chip { flex: 1; border: 0; background: none; }
+.fam button.round { width: 46px; height: 46px; border-radius: 50%; background: #efeaff; display: grid; place-items: center; flex: none; }
+.fam button.round svg { width: 20px; height: 20px; }
+.fam button.rec { background: #ff4d6d; }
+.fam button.rec.recording { animation: pulse .7s ease-in-out infinite; background: #d90429; }
+.fam button[hidden] { display: none; }
+
 #confetti { position: fixed; inset: 0; pointer-events: none; z-index: 150; }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01s !important; } }
 @media (orientation: portrait) {
@@ -376,6 +428,7 @@ button { font: inherit; color: inherit; border: 0; background: none; padding: 0;
   </div></div>
   <h1 class="map-title">Palavrinhas</h1>
   <div class="corner">
+    <button class="roundbtn" id="open-play" data-icon="ui-brincar" aria-label="Brincar"></button>
     <button class="roundbtn" id="open-words" data-icon="ui-palavras" aria-label="As minhas palavras"></button>
     <button class="roundbtn" id="open-book" data-icon="ui-caderneta" aria-label="Caderneta"></button>
     <button class="roundbtn gate" id="gear" data-icon="ui-engrenagem" aria-label="Settings for grown-ups: hold for 2 seconds">
@@ -411,7 +464,7 @@ button { font: inherit; color: inherit; border: 0; background: none; padding: 0;
 </section>
 
 <section class="screen" id="home">
-  <button class="roundbtn back" id="play-home" aria-label="Mapa">🏠</button>
+  <button class="roundbtn back" id="play-home" data-icon="ui-casa" aria-label="Mapa"></button>
   <div class="pipo-wrap pipo-slot"></div>
   <div class="portals"></div>
 </section>
@@ -420,11 +473,11 @@ button { font: inherit; color: inherit; border: 0; background: none; padding: 0;
   <div id="stage"></div>
   <div class="disco"></div>
   <div class="hud">
-    <button class="roundbtn" id="go-home" aria-label="Mapa">🏠</button>
-    <div class="stars"><span>⭐</span><span>⭐</span><span>⭐</span></div>
+    <button class="roundbtn" id="go-home" data-icon="ui-casa" aria-label="Brincar"></button>
+    <div class="stars"><span data-icon="ui-estrela"></span><span data-icon="ui-estrela"></span><span data-icon="ui-estrela"></span></div>
     <div class="right">
-      <button class="roundbtn" id="party" aria-label="Dançar">💃</button>
-      <button class="roundbtn music-toggle" aria-label="Música">🎵</button>
+      <button class="roundbtn" id="party" data-icon="balão" aria-label="Dançar"></button>
+      <button class="roundbtn music-toggle" aria-label="Música"></button>
     </div>
   </div>
   <div class="pipo-corner pipo-slot"></div>
@@ -446,6 +499,7 @@ button { font: inherit; color: inherit; border: 0; background: none; padding: 0;
       </select>
     </label>
     <label>Open every adventure <input type="checkbox" id="set-unlock"></label>
+    <label>Pipo hears him say the words (microphone) <input type="checkbox" id="set-mic"></label>
     <label>Natural voice (recorded) <input type="checkbox" id="set-natural"></label>
     <label>Backup device voice <select id="set-voice"></select></label>
     <label>Backup voice speed
@@ -455,6 +509,8 @@ button { font: inherit; color: inherit; border: 0; background: none; padding: 0;
     <p class="note" id="set-progress"></p>
     <p class="note" id="set-voice-note"></p>
     <div class="row">
+      <button id="set-report">Progress and tips</button>
+      <button id="set-family">Family voices</button>
       <button id="set-test">Test voice</button>
       <button id="set-restart">Start the adventures again</button>
       <button id="set-reset">Clear sticker book</button>
@@ -462,6 +518,10 @@ button { font: inherit; color: inherit; border: 0; background: none; padding: 0;
     </div>
   </div>
 </section>
+
+<section class="sheet" id="coach"><div class="panel"></div></section>
+<section class="sheet" id="report"><div class="panel"></div></section>
+<section class="sheet" id="family"><div class="panel"></div></section>
 
 <canvas id="confetti"></canvas>
 
@@ -475,6 +535,8 @@ button { font: inherit; color: inherit; border: 0; background: none; padding: 0;
 <script src="art/people.js"></script>
 <script src="art/vehicles.js"></script>
 <script src="art/scenery.js"></script>
+<script src="art/season2.js"></script>
+<script src="art/freeplay.js"></script>
 <script src="scenes/farm.js"></script>
 <script src="scenes/street.js"></script>
 <script src="scenes/kitchen.js"></script>
@@ -499,7 +561,7 @@ const store = {
   },
 };
 const state = {
-  saved: Object.assign({ stickers: [], rate: 0.82, voiceURI: null, natural: true, music: true, lang: 'mix', unlockAll: false }, store.load()),
+  saved: Object.assign({ stickers: [], rate: 0.82, voiceURI: null, natural: true, music: true, lang: 'mix', unlockAll: false, mic: false }, store.load()),
   scene: null, stars: 0, asking: null, taps: 0,
 };
 state.saved.progress = Object.assign({ done: {}, words: {}, at: {} }, state.saved.progress);
@@ -507,7 +569,7 @@ state.saved.progress = Object.assign({ done: {}, words: {}, at: {} }, state.save
 const mixed = () => state.saved.lang !== 'pt';
 
 // ---------- Audio: effects and music, all synthesised ----------
-let audio = null, master = null, noise = null, silence = null;
+let audio = null, master = null, noise = null, silence = null, voiceBus = null, voiceMeter = null;
 function startAudio() {
   try {
     // iOS plays Web Audio like a ringtone, so the silent switch mutes the whole game.
@@ -524,6 +586,8 @@ function startAudio() {
     if (!master) {
       master = audio.createGain(); master.connect(audio.destination);
       if (navigator.webdriver) master.gain.value = 0; // automated checks stay silent
+      voiceBus = audio.createGain(); voiceBus.connect(master);
+      voiceMeter = audio.createAnalyser(); voiceMeter.fftSize = 512; voiceBus.connect(voiceMeter);
       noise = audio.createBuffer(1, audio.sampleRate, audio.sampleRate);
       const d = noise.getChannelData(0);
       for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
@@ -615,6 +679,8 @@ document.querySelectorAll('.music-toggle').forEach(b => b.addEventListener('poin
 // ---------- Voice: recorded sentences first, the device voice as a backup ----------
 const manifest = typeof VOICE_MANIFEST === 'object' ? VOICE_MANIFEST : {};
 const decoded = new Map();
+// A recording the family made for this line (grownups.js), or null.
+let familyVoice = () => Promise.resolve(null);
 // A recording is decoded for Web Audio, or, where it can't be fetched (index.html opened straight
 // from disk rather than a server), its path, to play through an <audio> element instead.
 function recording(text, lang) {
@@ -645,13 +711,86 @@ function playRecording(rec) {
     } else {
       handle = audio.createBufferSource();
       handle.buffer = rec;
-      handle.connect(master);
-      handle.onended = () => done(true);
+      handle.connect(voiceBus);
+      handle.onended = () => { lipsync(false); done(true); };
+      lipsync(true);
       handle.start();
     }
     playing = handle;
   });
 }
+// Pipo's beak opens with the loudness of his recorded voice (the device voice just flaps it).
+let beakLoop = 0;
+function lipsync(on) {
+  cancelAnimationFrame(beakLoop);
+  pipos().forEach(p => p.classList.toggle('lipsync', on));
+  if (!on) return;
+  const data = new Float32Array(voiceMeter.fftSize);
+  const step = () => {
+    voiceMeter.getFloatTimeDomainData(data);
+    let sum = 0;
+    for (const v of data) sum += v * v;
+    const open = Math.min(1, Math.sqrt(sum / data.length) * 7);
+    pipos().forEach(p => p.style.setProperty('--open', open.toFixed(2)));
+    beakLoop = requestAnimationFrame(step);
+  };
+  step();
+}
+
+// ---------- Ears: hearing him say the word (a grown-up setting; without it Pipo just waits a moment) ----------
+// Only loudness is measured, never words, and nothing is recorded or kept: a toddler's "vaca" counts
+// however it comes out.
+const ears = {
+  stream: null, meter: null, data: null,
+  async open() {
+    if (this.stream || !state.saved.mic || !audio || !navigator.mediaDevices?.getUserMedia) return;
+    try {
+      this.stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
+      this.meter = audio.createAnalyser(); this.meter.fftSize = 1024;
+      this.data = new Float32Array(this.meter.fftSize);
+      audio.createMediaStreamSource(this.stream).connect(this.meter);
+    } catch { this.close(); }
+  },
+  close() {
+    this.stream?.getTracks().forEach(t => t.stop());
+    this.stream = this.meter = null;
+  },
+  level() {
+    this.meter.getFloatTimeDomainData(this.data);
+    let sum = 0;
+    for (const v of this.data) sum += v * v;
+    return Math.sqrt(sum / this.data.length);
+  },
+  // Resolves true once he speaks (a moment of voice clearly louder than the room), false after `ms`,
+  // or null with no microphone. `show` gets the loudness (0–1) to draw. Pipo's own voice (and its echo
+  // from the TV) is ignored: nothing counts while he talks or for a moment after.
+  hear(ms, show = () => {}, cancelled = () => false) {
+    if (!this.meter) return Promise.resolve(null);
+    return new Promise(resolve => {
+      const start = performance.now();
+      let floor = .02, voiced = 0, last = start, quietSince = talking ? Infinity : start;
+      const tick = now => {
+        if (cancelled() || !this.meter) return resolve(false);
+        const lvl = this.level(), dt = now - last;
+        last = now;
+        if (talking) quietSince = Infinity; else if (quietSince === Infinity) quietSince = now;
+        // While Pipo talks and just after, learn how loud the room is (TV, music); after that, only
+        // something clearly louder than the room counts.
+        const settling = now - quietSince < 450;
+        if (settling) floor = Math.max(floor * .95, lvl);
+        else floor = lvl < floor ? floor * .9 + lvl * .1 : floor * .999 + lvl * .001;
+        const loud = lvl > Math.max(floor * 3, .025);
+        show(Math.min(1, lvl * 12));
+        voiced = loud && !settling ? voiced + dt : Math.max(0, voiced - dt * .5);
+        if (voiced > 240) return resolve(true);
+        if (now - start > ms) return resolve(false);
+        requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+    });
+  },
+};
+
 let voices = [];
 function loadVoices() { voices = 'speechSynthesis' in window ? speechSynthesis.getVoices() : []; fillVoiceSelect(); }
 const isPT = v => /^pt[-_]PT/i.test(v.lang);
@@ -687,7 +826,7 @@ const missing = new Set();
 async function speakOne(text, lang, token) {
   if (!manifest[`${lang}:${text}`]) missing.add(`${lang}:${text}`);
   if (window.__quick) return; // automated walk-throughs don't wait for the voice
-  const rec = await recording(text, lang);
+  const rec = (lang === 'pt' && await familyVoice(text)) || await recording(text, lang);
   if (token !== speakToken) return;
   talk(true);
   try { if (!rec || !(await playRecording(rec))) await deviceSpeak(text, lang); } finally { talk(false); }
@@ -878,7 +1017,7 @@ function balloon(force = false) {
     const { x, y } = stagePoint(ev);
     rise.cancel();
     sfx.pop();
-    burst(x, y, ['✨', '⭐', '🎊'], 10, { size: 5, spread: 16 });
+    burst(x, y, ['fx-brilho', 'fx-estrela', 'fx-confete'], 10, { size: 5, spread: 16 });
     say(SAY.colour(col));
     poked();
   });
@@ -909,7 +1048,8 @@ const api = {
   thing({ e = '', x, y, size = 16, idle = 'bob', z, label, ask, onTap, hotspot = false, w, h }) {
     const el = document.createElement('button');
     el.className = `thing${idle ? ` idle-${idle}` : ''}${hotspot ? ' hotspot' : ''}`;
-    el.textContent = e;
+    // A drawing (art id) fills a square `size` vmin across.
+    if (ART[e]) { el.innerHTML = art(e); w = w ?? size; } else el.textContent = e;
     el.style.left = `${x}%`; el.style.top = `${y}%`;
     el.style.fontSize = `${size}vmin`;
     el.style.zIndex = z ?? Math.round(y);
@@ -1121,9 +1261,9 @@ function party(ms = 9000) {
   for (let i = 0; i < 4; i++) after(600 + i * 700, () => balloon(true));
   partyNotes = setInterval(() => {
     const t = pick([...document.querySelectorAll('#stage .thing:not(.hotspot)')]);
-    if (t) burst(parseFloat(t.style.left), parseFloat(t.style.top) - 5, ['🎵', '🎶', '⭐'], 3, { size: 5, spread: 12, up: true });
+    if (t) burst(parseFloat(t.style.left), parseFloat(t.style.top) - 5, ['fx-nota', 'fx-estrela'], 3, { size: 5, spread: 12, up: true });
     // Party things rain down from the sky.
-    fx(5 + Math.random() * 90, -8, pick(['🎉', '🎊', '⭐', '🍭', '🎵', '💖']),
+    fx(5 + Math.random() * 90, -8, pick(['fx-confete', 'fx-estrela', 'fx-nota', 'fx-coração']),
       [{ transform: 'translateY(0) rotate(0)' }, { transform: `translateY(115vh) rotate(${Math.random() < .5 ? '-' : ''}360deg)` }],
       { size: 6, ms: 2800, easing: 'ease-in', z: 70 });
   }, 350);
@@ -1144,7 +1284,7 @@ $('#party').addEventListener('pointerdown', () => { sfx.yay(); party(); });
 function show(id) {
   document.querySelectorAll('.screen').forEach(s => { if (s.id !== 'settings') s.classList.toggle('active', s.id === id); });
 }
-$('#go-home').addEventListener('pointerdown', () => { sfx.tap(); closeScene(); goMap(); });
+$('#go-home').addEventListener('pointerdown', () => { sfx.tap(); closeScene(); openPlay(); });
 $('#book-home').addEventListener('pointerdown', () => { sfx.tap(); goMap(); });
 $('#play-home').addEventListener('pointerdown', () => { sfx.tap(); goMap(); });
 
@@ -1156,25 +1296,27 @@ function buildPortals() {
     const b = document.createElement('button');
     b.className = 'portal';
     b.style.background = colours[i % colours.length];
-    b.innerHTML = `<span class="pic">${scene.icon}</span><span class="label">${scene.label || scene.name}</span>`;
+    b.innerHTML = `${art(scene.icon)}<span class="label">${scene.label || scene.name}</span>`;
     b.addEventListener('pointerdown', () => { sfx.tap(); b.classList.add('wiggle'); setTimeout(() => openScene(scene.id), 250); });
     box.append(b);
   });
 }
-// Not on the map until the scenes are drawn like the adventures.
 function openPlay() {
   buildPortals();
   show('home');
   say(SAY.goWhere);
 }
+$('#open-play').addEventListener('pointerdown', () => { sfx.tap(); openPlay(); });
 
-// One sticker for each adventure.
+// One sticker for each adventure, then the bonus ones won in the free-play rooms.
 function openBook() {
-  const grid = $('#book .grid');
-  grid.innerHTML = ADVENTURES.map(a => a.icon).map(s => state.saved.stickers.includes(s) ? `<button class="slot">${art(s)}</button>` : '<div class="slot empty">?</div>').join('');
+  const grid = $('#book .grid'), have = state.saved.stickers;
+  const bonus = STICKERS.filter(s => have.includes(s));
+  grid.innerHTML = ADVENTURES.map(a => a.icon).map(s => have.includes(s) ? `<button class="slot">${art(s)}</button>` : '<div class="slot empty">?</div>').join('')
+    + bonus.map(s => `<button class="slot bonus">${art(s)}</button>`).join('');
   grid.querySelectorAll('button.slot').forEach(b => b.addEventListener('pointerdown', () => { sfx.pop(); act(b, 'jump', 600); }));
   show('book');
-  say(SAY.book(ADVENTURES.filter(a => state.saved.stickers.includes(a.icon)).length));
+  say(SAY.book(ADVENTURES.filter(a => have.includes(a.icon)).length + bonus.length));
 }
 $('#open-book').addEventListener('pointerdown', () => { sfx.tap(); openBook(); });
 
@@ -1207,6 +1349,7 @@ function openSettings() {
   fillVoiceSelect();
   $('#set-lang').value = mixed() ? 'mix' : 'pt';
   $('#set-unlock').checked = state.saved.unlockAll;
+  $('#set-mic').checked = state.saved.mic;
   $('#set-natural').checked = state.saved.natural;
   $('#set-rate').value = String(state.saved.rate);
   $('#set-music').checked = state.saved.music;
@@ -1215,6 +1358,7 @@ function openSettings() {
 }
 $('#set-lang').addEventListener('change', e => { state.saved.lang = e.target.value; store.save(); });
 $('#set-unlock').addEventListener('change', e => { state.saved.unlockAll = e.target.checked; store.save(); });
+$('#set-mic').addEventListener('change', e => { state.saved.mic = e.target.checked; store.save(); if (e.target.checked) ears.open(); else ears.close(); });
 $('#set-natural').addEventListener('change', e => { state.saved.natural = e.target.checked; store.save(); });
 $('#set-voice').addEventListener('change', e => { state.saved.voiceURI = e.target.value || null; store.save(); });
 $('#set-rate').addEventListener('change', e => { state.saved.rate = Number(e.target.value); store.save(); });
@@ -1253,7 +1397,10 @@ if ('speechSynthesis' in window) {
   speechSynthesis.addEventListener?.('voiceschanged', loadVoices);
 }
 fillVoiceSelect();
+// Offline play once it has been opened from the web (not from a file).
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => {});
 </script>
 <script src="adventure.js"></script>
+<script src="grownups.js"></script>
 </body>
 </html>

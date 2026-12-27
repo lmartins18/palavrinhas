@@ -2,7 +2,8 @@
 FROM nginx:alpine
 COPY nginx.conf /etc/nginx/conf.d/default.conf
 WORKDIR /usr/share/nginx/html
-COPY index.html *.js ./
+COPY index.html manifest.webmanifest *.js ./
+COPY icons/ icons/
 COPY art/ art/
 COPY scenes/ scenes/
 COPY audio/ audio/

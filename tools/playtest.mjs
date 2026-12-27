@@ -32,7 +32,8 @@ await page.$eval('#play', b => b.click());
 await page.waitForTimeout(1200);
 await page.screenshot({ path: `${out}/00-map.png` });
 
-const list = which.length ? which : [1, 2, 3, 4, 5, 6, 7, 8];
+const count = await page.evaluate(() => window.__app.ADVENTURES.length);
+const list = which.length ? which : Array.from({ length: count }, (_, i) => i + 1);
 for (const n of list) {
   await page.evaluate(i => window.__app.startAdventure(i), n - 1);
   const seen = new Set();

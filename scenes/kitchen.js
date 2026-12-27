@@ -10,9 +10,9 @@
     ursinho: { pt: 'ursinho', g: 'm', en: 'teddy' },
   };
   const FRIENDS = [
-    { it: find('familia', 'bebé'), e: '👶', likes: ['leite', 'banana', 'morango'] },
-    { it: W.ursinho, e: '🧸', likes: ['bolo', 'morango', 'maçã'] },
-    { it: find('familia', 'avó'), e: '👵', likes: ['pão', 'queijo', 'laranja', 'ovo'] },
+    { it: find('familia', 'bebé'), e: 'bebé', likes: ['leite', 'banana', 'morango'] },
+    { it: W.ursinho, e: 'ursinho', likes: ['bolo', 'morango', 'maçã'] },
+    { it: find('familia', 'avó'), e: 'avó', likes: ['pão', 'queijo', 'laranja', 'ovo'] },
   ];
   // The fridge hands these out, four at a time.
   const POOL = ['maçã', 'banana', 'morango', 'laranja', 'pão', 'leite', 'bolo', 'queijo', 'ovo'].map(food);
@@ -92,9 +92,9 @@
     <rect x="2" y="2" width="56" height="156" rx="8" fill="#8cc4f0"/>
     <rect x="6" y="54" width="48" height="98" rx="4" fill="#fffbe0"/>
     <rect x="6" y="84" width="48" height="2.5" fill="#e8dfb0"/><rect x="6" y="116" width="48" height="2.5" fill="#e8dfb0"/>
-    <text x="18" y="81" font-size="17" text-anchor="middle">🥛</text><text x="41" y="81" font-size="17" text-anchor="middle">🍎</text>
-    <text x="18" y="113" font-size="17" text-anchor="middle">🧀</text><text x="41" y="113" font-size="17" text-anchor="middle">🍓</text>
-    <text x="18" y="146" font-size="17" text-anchor="middle">🥚</text><text x="41" y="146" font-size="17" text-anchor="middle">🍊</text>
+    <svg x="8" y="63" width="20" height="20" viewBox="0 0 100 100">${ART['leite']()}</svg><svg x="31" y="63" width="20" height="20" viewBox="0 0 100 100">${ART['maçã']()}</svg>
+    <svg x="8" y="95" width="20" height="20" viewBox="0 0 100 100">${ART['queijo']()}</svg><svg x="31" y="95" width="20" height="20" viewBox="0 0 100 100">${ART['morango']()}</svg>
+    <svg x="8" y="128" width="20" height="20" viewBox="0 0 100 100">${ART['ovo']()}</svg><svg x="31" y="128" width="20" height="20" viewBox="0 0 100 100">${ART['laranja']()}</svg>
     <rect x="2" y="2" width="56" height="48" rx="8" fill="#b8e0ff" stroke="#8cc4f0" stroke-width="1.5"/>
     <rect x="46" y="14" width="4.5" height="22" rx="2.2" fill="#5b8db8"/>
     <g class="door" style="transform-box: fill-box; transform-origin: 0% 50%">
@@ -127,7 +127,7 @@
     <rect x="2" y="2" width="76" height="48" rx="7" fill="#e5e7eb" stroke="#9ca3af" stroke-width="2"/>
     <rect class="glass" x="8" y="8" width="46" height="36" rx="4" fill="#374151"/>
     <ellipse cx="31" cy="38" rx="16" ry="3" fill="#6b7280"/>
-    <g class="spin" style="transform-box: fill-box; transform-origin: 50% 50%"><text x="31" y="37" font-size="20" text-anchor="middle">🥛</text></g>
+    <g class="spin" style="transform-box: fill-box; transform-origin: 50% 50%"><svg x="21" y="20" width="20" height="20" viewBox="0 0 100 100">${ART['leite']()}</svg></g>
     <rect x="58.5" y="8" width="16" height="10" rx="2" fill="#111827"/>
     <text class="time" x="66.5" y="15.2" font-size="5.6" fill="#34d399" text-anchor="middle" font-family="ui-monospace, Menlo, monospace">0:00</text>
     <circle cx="66.5" cy="27" r="3.6" fill="#9ca3af"/><circle cx="66.5" cy="38" r="3.6" fill="#9ca3af"/>
@@ -145,7 +145,7 @@
     id: 'kitchen',
     name: 'A cozinha!',
     label: 'Cozinha',
-    icon: '🍓',
+    icon: 'morango',
     intro: ['A cozinha!', 'Os amigos têm fome!'],
     phrases,
     words: [W.frigorifico, W.torradeira, W.microondas, W.ursinho],
@@ -170,7 +170,7 @@
       let order = shuffle(POOL.slice(4));
       const foods = POOL.slice(0, 4).map((it, i) => {
         const x = SLOTS[i], y = 66;
-        const el = api.thing({ e: it.e, x, y, size: 11, idle: 'breathe' });
+        const el = api.thing({ e: it.pt, x, y, size: 11, idle: 'breathe' });
         return { el, x, y, it };
       });
       api.feeder({
@@ -180,7 +180,7 @@
         onEat: (f, eater) => {
           act(eater.el, 'jump', 800);
           const [x, y] = at(eater.el);
-          burst(x, y - 6, ['❤️', '⭐', '😋'], 7, { size: 4.5, spread: 12, up: true });
+          burst(x, y - 6, ['fx-coração', 'fx-estrela', 'fx-delicioso'], 7, { size: 4.5, spread: 12, up: true });
           say(eats(eater.it, f.it), SAY.yum);
         },
         onRefuse: (f, eater) => { act(eater.el, 'shake', 700); say(noThanks(eater.it)); },
@@ -202,7 +202,7 @@
           f.it = next[i];
           f.el.style.transition = 'none';
           f.el.style.left = '21%'; f.el.style.top = '52%';
-          f.el.textContent = f.it.e;
+          f.el.innerHTML = art(f.it.pt);
           void f.el.offsetWidth;
           sfx.pop();
           travel(f.el, f.x, f.y, 650, { face: false }).then(() => act(f.el, 'squash', 400));
@@ -221,7 +221,7 @@
           sfx.note(NOTES[note]);
           act(el, 'wiggle', 600);
           const [x, y] = at(el);
-          burst(x, y + 3, ['🎵', '🎶'], 3, { size: 4, spread: 9, up: true });
+          burst(x, y + 3, ['fx-nota', 'fx-nota'], 3, { size: 4, spread: 9, up: true });
           act(pick(eaters).el, 'hop', 450);
           if (++potTaps % 6 === 0) say('Que música bonita!');
         } });
@@ -260,7 +260,7 @@
           sfx.note(NOTES.C2 * 2); after(250, () => sfx.note(NOTES.C2 * 2));
           act(el, 'jump', 700);
           const [x, y] = at(el);
-          burst(x, y - 4, '💨', 4, { size: 4.5, spread: 9, up: true });
+          burst(x, y - 4, 'fx-fumo', 4, { size: 4.5, spread: 9, up: true });
           say('Está pronto!');
           after(700, () => { cooking = false; });
         });
@@ -268,12 +268,12 @@
 
       // The birthday cake plays "Parabéns a você", then the candles blow out.
       let singing = false;
-      api.thing({ e: '🎂', x: 71, y: 49, size: 14, idle: 'breathe', onTap: el => {
+      api.thing({ e: 'bolo-velas', x: 71, y: 49, size: 14, idle: 'breathe', onTap: el => {
         if (singing) return;
         singing = true;
         say('Parabéns!');
         el.classList.add('glow');
-        burst(71, 44, '✨', 6, { size: 4, spread: 10, up: true });
+        burst(71, 44, 'fx-brilho', 6, { size: 4, spread: 10, up: true });
         const beat = 360;
         let t = 1100, beats = 0;
         for (const [n, len] of SONG) {
@@ -283,7 +283,7 @@
         }
         after(t + 300, () => {
           el.classList.remove('glow');
-          fx(71, 42, '💨', [{ transform: 'translateX(-6vmin) scale(.5)', opacity: 0 }, { transform: 'translateX(0) scale(1.3)', opacity: 1, offset: .4 },
+          fx(71, 42, 'fx-fumo', [{ transform: 'translateX(-6vmin) scale(.5)', opacity: 0 }, { transform: 'translateX(0) scale(1.3)', opacity: 1, offset: .4 },
             { transform: 'translateX(4vmin) scale(1.6)', opacity: 0 }], { size: 8, ms: 900, z: 150 });
           sfx.whoosh();
           eaters.forEach(({ el: e }) => act(e, 'jump', 800));
@@ -294,7 +294,7 @@
 
       // A little bird visits the window sill.
       const bird = find('animais', 'pássaro');
-      api.thing({ e: '🐦', x: 53, y: 36, size: 8, ask: bird, onTap: async el => {
+      api.thing({ e: 'pássaro', x: 53, y: 36, size: 8, ask: bird, onTap: async el => {
         say(SAY.name(bird), SAY.sound(bird), english(bird));
         if (el.dataset.flying) return;
         el.dataset.flying = '1';

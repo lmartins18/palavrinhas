@@ -17,8 +17,8 @@
     peixe: { pt: 'peixe', g: 'm', en: 'fish' },
   };
   const FOODS = [
-    { e: '🥕', it: W.cenoura }, { e: '🌽', it: W.milho }, { e: '🍎', it: W.maca },
-    { e: '🦴', it: W.osso }, { e: '🐟', it: W.peixe }, { e: '🌿', it: W.erva },
+    { e: 'cenoura', it: W.cenoura }, { e: 'milho', it: W.milho }, { e: 'maçã', it: W.maca },
+    { e: 'osso', it: W.osso }, { e: 'peixe', it: W.peixe }, { e: 'erva', it: W.erva },
   ];
   // Who eats what.
   const LIKES = {
@@ -67,7 +67,7 @@
     id: 'farm',
     name: 'A quinta!',
     label: 'Quinta',
-    icon: '🐮',
+    icon: 'vaca',
     intro: ['A quinta!', 'Os animais têm fome!'],
     phrases,
     words: [W.sol, W.nuvem, W.celeiro, W.rato, W.trator, W.pintainho, W.cenoura, W.milho, W.osso, W.erva, W.peixe],
@@ -78,12 +78,12 @@
       const hello = it => say(SAY.name(it), SAY.sound(it), english(it));
 
       // The sky: a sun to poke and a cloud that rains, then shows a rainbow.
-      api.thing({ e: '☀️', x: 72, y: 22, size: 16, idle: 'breathe', ask: W.sol, onTap: el => {
-        sfx.boing(); act(el, 'spin', 900); burst(72, 22, '✨', 8);
+      api.thing({ e: 'sol', x: 72, y: 22, size: 16, idle: 'breathe', ask: W.sol, onTap: el => {
+        sfx.boing(); act(el, 'spin', 900); burst(72, 22, 'fx-brilho', 8);
         say(SAY.name(W.sol), english(W.sol));
       } });
       let raining = false;
-      const cloud = api.thing({ e: '☁️', x: 40, y: 22, size: 17, idle: 'sway', ask: W.nuvem, onTap: el => {
+      const cloud = api.thing({ e: 'nuvem', x: 40, y: 22, size: 17, idle: 'sway', ask: W.nuvem, onTap: el => {
         act(el, 'squash', 600);
         if (raining) return;
         raining = true;
@@ -92,7 +92,7 @@
         let drops = 0;
         const rain = every(90, () => {
           if (drops % 8 === 0) sfx.splash();
-          fx(x - 7 + Math.random() * 14, 28, '💧', [{ transform: 'translateY(0)', opacity: 1 }, { transform: 'translateY(38vmin)', opacity: 0.2 }],
+          fx(x - 7 + Math.random() * 14, 28, 'fx-gota', [{ transform: 'translateY(0)', opacity: 1 }, { transform: 'translateY(38vmin)', opacity: 0.2 }],
             { size: 3.5, ms: 900, easing: 'ease-in', z: 60 });
           if (++drops > 34) {
             clearInterval(rain);
@@ -108,7 +108,7 @@
       // The barn: tap it and a mouse peeks out of the door.
       api.thing({ hotspot: true, idle: null, x: 14, y: 42, w: 36, h: 38, z: 30, ask: W.celeiro, onTap: () => {
         sfx.squeak();
-        fx(14, 55, '🐭', [{ transform: 'translateY(60%) scale(.4)', opacity: 0 }, { transform: 'translateY(0) scale(1)', opacity: 1, offset: 0.2 },
+        fx(14, 55, 'rato', [{ transform: 'translateY(60%) scale(.4)', opacity: 0 }, { transform: 'translateY(0) scale(1)', opacity: 1, offset: 0.2 },
           { transform: 'translateY(0) rotate(-8deg)', offset: 0.5 }, { transform: 'translateY(0) rotate(8deg)', offset: 0.7 },
           { transform: 'translateY(60%) scale(.4)', opacity: 0 }], { size: 10, ms: 2600, z: 35 });
         say(SAY.name(W.rato), SAY.sound(W.rato), english(W.rato));
@@ -122,10 +122,10 @@
         eaters.push({ el, it });
         return el;
       };
-      add('vaca', '🐄', 31, 53, 19, el => { sfx.boing(); act(el, 'jump', 800); });
-      add('ovelha', '🐑', 87, 47, 15, el => { sfx.boing(); act(el, 'spin', 900); burst(87, 47, '☁️', 5, { size: 4, spread: 10 }); });
+      add('vaca', 'vaca', 31, 53, 19, el => { sfx.boing(); act(el, 'jump', 800); });
+      add('ovelha', 'ovelha', 87, 47, 15, el => { sfx.boing(); act(el, 'spin', 900); burst(87, 47, 'nuvem', 5, { size: 4, spread: 10 }); });
       let galloping = false;
-      add('cavalo', '🐎', 57, 48, 18, async el => {
+      add('cavalo', 'cavalo', 57, 48, 18, async el => {
         if (galloping) return;
         galloping = true;
         sfx.whoosh();
@@ -134,41 +134,41 @@
         el.style.scale = '1 1';
         galloping = false;
       });
-      add('porco', '🐖', 43, 64, 15, el => {
-        sfx.splash(); act(el, 'roll', 900); burst(43, 68, '🟤', 7, { size: 2.5, spread: 9, up: true });
+      add('porco', 'porco', 43, 64, 15, el => {
+        sfx.splash(); act(el, 'roll', 900); burst(43, 68, 'fx-lama', 7, { size: 2.5, spread: 9, up: true });
       });
       let swimming = false;
-      add('pato', '🦆', 66, 60, 12, async el => {
+      add('pato', 'pato', 66, 60, 12, async el => {
         if (swimming) return;
         swimming = true;
         act(el, 'hop', 500);
         await travel(el, 79, null, 1800);
-        burst(79, 64, '💧', 4, { size: 3, spread: 6, up: true });
+        burst(79, 64, 'fx-gota', 4, { size: 3, spread: 6, up: true });
         await travel(el, 66, null, 1800);
         el.style.scale = '1 1';
         swimming = false;
       });
       let eggs = 0;
-      add('galinha', '🐔', 21, 71, 12, (el, said) => {
+      add('galinha', 'galinha', 21, 71, 12, (el, said) => {
         act(el, 'hop', 500);
         if (eggs >= 3) return;
         eggs++;
         said.then(() => { if (el.isConnected) layEgg(parseFloat(el.style.left) + 1 + eggs * 4.5); });
       });
-      add('cão', '🐕', 57, 75, 14, el => { act(el, 'wiggle', 800); burst(57, 70, '❤️', 5, { size: 4, spread: 10, up: true }); });
-      add('gato', '🐈', 91, 66, 12, el => act(el, 'stretch', 900));
+      add('cão', 'cão', 57, 75, 14, el => { act(el, 'wiggle', 800); burst(57, 70, 'fx-coração', 5, { size: 4, spread: 10, up: true }); });
+      add('gato', 'gato', 91, 66, 12, el => act(el, 'stretch', 900));
 
       function layEgg(x) {
         sfx.pop();
         say('A galinha pôs um ovo!');
         let hatched = false;
-        const egg = api.thing({ e: '🥚', x, y: 78, size: 7, idle: null, onTap: el => {
+        const egg = api.thing({ e: 'ovo', x, y: 78, size: 7, idle: null, onTap: el => {
           if (hatched) return;
           hatched = true;
           act(el, 'wiggle', 600);
-          after(600, () => { el.textContent = '🐣'; sfx.pop(); act(el, 'grow', 500); });
+          after(600, () => { el.innerHTML = art('pintainho-ovo'); sfx.pop(); act(el, 'grow', 500); });
           after(1300, () => {
-            el.textContent = '🐥'; sfx.squeak();
+            el.innerHTML = art('pintainho'); sfx.squeak();
             el.classList.add('idle-bob');
             say('Um pintainho!', SAY.sound(W.pintainho));
             wander(el);
@@ -191,7 +191,7 @@
       }
 
       // The tractor drives along behind the fence now and then.
-      const tractor = api.thing({ e: '🚜', x: -12, y: 41, size: 10, idle: null, z: 20, onTap: el => {
+      const tractor = api.thing({ e: 'trator', x: -12, y: 41, size: 10, idle: null, z: 20, onTap: el => {
         sfx.honk(); act(el, 'hop', 500);
         say(SAY.name(W.trator), SAY.sound(W.trator), english(W.trator));
       } });
@@ -221,7 +221,7 @@
         onEat: (food, eater) => {
           act(eater.el, 'jump', 800);
           const r = eater.el.style;
-          burst(parseFloat(r.left), parseFloat(r.top) - 6, '❤️', 6, { size: 4.5, spread: 11, up: true });
+          burst(parseFloat(r.left), parseFloat(r.top) - 6, 'fx-coração', 6, { size: 4.5, spread: 11, up: true });
           say(eats(eater.it, food.it), SAY.yum);
         },
         onRefuse: (food, eater) => { act(eater.el, 'shake', 700); say(noThanks(eater.it)); },
