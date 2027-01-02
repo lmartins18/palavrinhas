@@ -2,13 +2,14 @@
 // Mac switched off. The game itself is fetched fresh whenever there is a network (so a new version
 // shows up straight away) and comes from here when there isn't. Recordings never change (their names
 // are hashes of what they say), so once saved they are always played from here.
-importScripts('audio/manifest.js');
+importScripts('audio/manifest.js', 'audio/songs/timing.js');
 const CACHE = 'palavrinhas';
 const GAME = ['./', 'index.html', 'manifest.webmanifest', 'audio/manifest.js', 'audio/silence.wav', 'icons/icon.svg', 'icons/icon-180.png',
-  'words.js', 'lessons.js', 'adventure.js', 'grownups.js', 'art.js',
+  'words.js', 'lessons.js', 'songs.js', 'audio/songs/timing.js', 'adventure.js', 'sing.js', 'grownups.js', 'art.js',
   ...['ui', 'animals', 'things', 'people', 'vehicles', 'scenery', 'season2', 'freeplay'].map(f => `art/${f}.js`),
   ...['farm', 'street', 'kitchen', 'bath'].map(f => `scenes/${f}.js`)];
-const RECORDINGS = [...new Set(Object.values(VOICE_MANIFEST))].map(f => `audio/${f}`);
+const RECORDINGS = [...new Set(Object.values(VOICE_MANIFEST))].map(f => `audio/${f}`)
+  .concat(Object.values(SONG_TIMING).map(t => `audio/songs/${t.file}`));
 
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE).then(c => c.addAll(GAME)).then(() => self.skipWaiting()));

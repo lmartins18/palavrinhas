@@ -22,13 +22,13 @@ import edge_tts
 
 ROOT = Path(__file__).resolve().parent.parent
 AUDIO = ROOT / "audio"
-# Load words.js, lessons.js, the drawings (the scenes use them) and scenes/*.js in a sandbox and print
+# Load words.js, lessons.js, songs.js, the drawings (the scenes use them) and scenes/*.js in a sandbox and print
 # allPhrases() as JSON.
 LIST_PHRASES = (
     "const vm = require('vm'), fs = require('fs'), path = require('path');"
     "const root = path.dirname(process.argv[1]), js = d => fs.existsSync(path.join(root, d))"
     "  ? fs.readdirSync(path.join(root, d)).filter(f => f.endsWith('.js')).sort().map(f => path.join(root, d, f)) : [];"
-    "const code = [process.argv[1], path.join(root, 'lessons.js'), path.join(root, 'art.js'), ...js('art'), ...js('scenes')]"
+    "const code = [process.argv[1], path.join(root, 'lessons.js'), path.join(root, 'songs.js'), path.join(root, 'art.js'), ...js('art'), ...js('scenes')]"
     "  .map(f => fs.readFileSync(f, 'utf8')).join('\\n;\\n') + '\\n;allPhrases()';"
     "process.stdout.write(JSON.stringify(vm.runInNewContext(code, {})));"
 )

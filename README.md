@@ -1,6 +1,12 @@
 # Palavrinhas
 
-Portuguese for a 2–3-year-old, taught the way Dora teaches Spanish, with the look of Khan Academy Kids. Pipo the parrot guides a path of short adventures. Each one is a little story. Pipo asks for help (*"Ajudas-me?"*) and asks the map the way (*"Diz: Mapa!"*). Then he visits three places. At each place he teaches a few words and plays a game with them. On the way a fox tries to swipe something until your child shouts *"Raposa, não!"*. It ends with *"Conseguimos!"*, a dance and a sticker.
+Portuguese for a 2–3-year-old, in the spirit of Khan Academy Kids. Pipo the parrot guides a path of short, varied activities. For each theme there is:
+
+- **a story**: Pipo asks for help (*"Ajudas-me?"*) and visits three places, teaching a few words at each and playing a game with them. A fox tries to swipe something until your child shouts *"Raposa, não!"*, and it ends with *"Conseguimos!"*, a dance and a sticker.
+- **a song** on the same words: the things it's about pop in as they're named and bounce on the beat, friends dance along, every tap on the screen plays along, and the words light up as they're sung so grown-ups can join in.
+- **a quick game**: stepping stones, sorting food and animals (drag and drop), popping balloons, building a snowman, counting candles, hide and seek, bossing Pipo around, bubbles to pop…
+
+The **library** (the books button) has every song, game, story and free-play room to play again. Songs are always open.
 
 ## How it teaches
 
@@ -27,9 +33,9 @@ Portuguese for a 2–3-year-old, taught the way Dora teaches Spanish, with the l
 11. **Como te sentes?**: contente, triste, zangado, cansado
 12. **Vamos a Lisboa!**: elétrico, pastel de nata, gaivota, balde, castelo de areia
 
-They open one after another. Leave in the middle and the adventure carries on from the last place next time. The map's buttons:
+The stories open one after another, each bringing its song and game. Leave a story in the middle and it carries on from the last place next time. The map's buttons:
 
-- **Brincar** (the ball): four free-play rooms (a farm, a street, a kitchen and a bathroom) where everything can be tapped, fed or washed, and three stars win a bonus sticker.
+- **The library** (the books): songs, games, stories and four free-play rooms (a farm, a street, a kitchen and a bathroom) where everything can be tapped, fed or washed, and three stars win a bonus sticker.
 - **The word cards**: every word with up to three stars for how well your child knows it. Tap a word to hear it, or press **Treinar** for a quick practice of the weakest words.
 - **The purple book**: the sticker book.
 
@@ -38,7 +44,8 @@ After each adventure a card for the grown-ups shows the words learned (tap one t
 ## How it's built
 
 - `lessons.js`: the curriculum. It holds the words, every line Pipo says (in English and Portuguese), the adventures as data and the tips for grown-ups. Each adventure is three stops, and each stop is a list of steps: `meet`, `find`, `count`, `pop`, `give`, `build`, `paint`, `peek`, `ride`, `act`, `command`, `boss`, `dance`, `more`, `polite` and `cheer`.
-- `adventure.js`: the map, the word collection and the engine that plays the adventures.
+- `adventure.js`: Pipo's path, the library, the word collection and the engine that plays the stories and games.
+- `songs.js` and `sing.js`: the songs (original lyrics and what happens on screen) and the player. The recordings are in `audio/songs/`, made by `tools/make_songs.py`: Pipo's Portugal voice chants each line on the beat, like a lengalenga, over music made with the open-source [ACE-Step 1.5](https://github.com/ACE-Music/ACE-Step-1.5). Music generators only sing Portuguese with a Brazilian accent, so they only make the music.
 - `grownups.js`: the card after each adventure, the progress report and family voices.
 - `sw.js` and `manifest.webmanifest`: offline play and the home-screen app (icon in `icons/`, made with `node tools/make_icons.mjs`).
 - `art.js` and `art/*.js`: every picture, hand-drawn as SVG in one flat, rounded style. There are no emoji. To see them all on one page:
@@ -49,6 +56,12 @@ After each adventure a card for the grown-ups shows the words learned (tap one t
 - `words.js`: shared words and sentences.
 - `scenes/`: the free-play rooms.
 - `audio/`: every sentence recorded with Microsoft's neural voices via [edge-tts](https://github.com/rany2/edge-tts), so it plays offline, served or opened straight from disk. Portuguese uses the Portugal voice **Raquel**. English uses **Ava Multilingual**, the newest and most conversational Edge voice. Both keep their natural pitch and speed. Anything without a recording falls back to the device's own voice, which sounds robotic, so re-record after changing any text.
+
+After changing a song in `songs.js`, remake it (needs an ACE-Step 1.5 checkout, see the top of `tools/make_songs.py`):
+
+```
+ACE_STEP=~/ACE-Step-1.5 uv run --project ~/ACE-Step-1.5 python tools/make_songs.py <song-id> --redo
+```
 
 After changing `lessons.js` or `words.js`, re-record what changed:
 
@@ -61,7 +74,7 @@ To play every adventure automatically and check for errors and missing recording
 
 ```
 python3 -m http.server 8766 &
-node tools/playtest.mjs /tmp/playtest          # or: 1 3 --pt --portrait
+node tools/playtest.mjs /tmp/playtest          # or: 1 3 --pt --portrait --games
 ```
 
 ## Playing on the iPhone (mirrored to the TV)

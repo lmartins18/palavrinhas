@@ -72,6 +72,14 @@ ART['fx-coração'] = () => `<path d="M50 88 Q10 62 10 36 Q10 14 30 14 Q44 14 50
   ${shine(30, 32, 7, 4, -40, .5)}`;
 ART['fx-nota'] = () => `<path d="M42 70 V18 L78 12 V28 L50 33" stroke="#a368f5" stroke-width="8" stroke-linejoin="round" fill="none"/>
   <ellipse cx="32" cy="72" rx="14" ry="11" transform="rotate(-20 32 72)" fill="#a368f5"/>`;
+// The library: a shelf of books, a music note and a star.
+ART['ui-biblioteca'] = () => `
+  <rect x="12" y="84" width="76" height="7" rx="3" fill="#b07a4a"/>
+  <rect x="16" y="30" width="15" height="54" rx="4" fill="#ff5a5f"/><rect x="16" y="40" width="15" height="4" fill="#fff" opacity=".6"/>
+  <rect x="33" y="22" width="15" height="62" rx="4" fill="#4aa8ff"/><rect x="33" y="32" width="15" height="4" fill="#fff" opacity=".6"/>
+  <rect x="50" y="36" width="14" height="48" rx="4" transform="rotate(-10 57 84)" fill="#34c759"/>
+  <path d="M74 20 V58" stroke="#a368f5" stroke-width="6" stroke-linecap="round"/><path d="M74 20 L88 16 V28 L74 32" fill="#a368f5"/>
+  <ellipse cx="68" cy="60" rx="8" ry="6.5" transform="rotate(-20 68 60)" fill="#a368f5"/>`;
 ART['fx-z'] = () => `<path d="M26 22 H74 L30 78 H76" stroke="#7b6cf0" stroke-width="13" stroke-linecap="round" stroke-linejoin="round" fill="none"/>`;
 ART['fx-bolha'] = () => `<circle cx="50" cy="50" r="40" fill="#bfe8ff" opacity=".55"/><circle cx="50" cy="50" r="40" fill="none" stroke="#8fd3ff" stroke-width="4"/>
   ${shine(36, 34, 10, 6, -40, .8)}`;

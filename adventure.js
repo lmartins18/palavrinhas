@@ -1,8 +1,9 @@
-// Palavrinhas: the learning path. The map of adventures, the words he has learned, and the engine
-// that plays each adventure in lessons.js: Pipo asks for help, opens the map, visits three places
-// (each teaches a few words, then plays a game with them), stops the fox, and it all ends with
-// "Conseguimos!" and a sticker. Builds on the engine in index.html (say, sfx, act, fx, burst…)
-// and the drawings in art.js and art/*.js.
+// Palavrinhas: Pipo's path. For each adventure in lessons.js there is its story, a song on the same
+// words (songs.js, played by sing.js) and a quick game; the library has everything to play again. This
+// file holds the path, the words he has learned, the library and the engine that plays the stories
+// and games: in a story Pipo asks for help, opens the map, visits three places (each teaches a few
+// words, then plays a game with them), stops the fox, and it all ends with "Conseguimos!" and a
+// sticker. Builds on the engine in index.html (say, sfx, act, fx, burst…) and the drawings in art/*.js.
 
 // ---------- Progress: adventures done, where he got to in the others, and how well each word is known ----------
 const progress = () => state.saved.progress;
@@ -23,7 +24,22 @@ function level(id) {
 }
 const isDone = a => !!progress().done[a.id];
 const isOpen = i => state.saved.unlockAll || i === 0 || isDone(ADVENTURES[i - 1]);
-const nextUp = () => { const i = ADVENTURES.findIndex((a, k) => isOpen(k) && !isDone(a)); return i < 0 ? null : i; };
+
+// ---------- Pipo's path: each story, then its song and its game ----------
+// A story opens when the one before is done; its song and game open with it, as extras on the way.
+const PATH = ADVENTURES.flatMap(a => [
+  { kind: 'story', id: a.id, title: a.title, icon: a.icon, colour: a.colour, story: a },
+  ...SONGS.filter(s => s.after === a.id).map(song => ({ kind: 'song', id: `song:${song.id}`, title: song.title, icon: song.icon, colour: song.colour, story: a, song })),
+  ...GAMES.filter(g => g.after === a.id).map(game => ({ kind: 'game', id: `game:${game.id}`, title: game.title, icon: game.icon, colour: game.colour, story: a, game })),
+]);
+const itemDone = item => !!progress().done[item.id];
+const itemOpen = k => (PATH[k].kind === 'story' ? isOpen(ADVENTURES.indexOf(PATH[k].story)) : state.saved.unlockAll || isDone(PATH[k].story));
+const nextUp = () => { const k = PATH.findIndex((item, i) => itemOpen(i) && !itemDone(item)); return k < 0 ? null : k; };
+function startItem(item, from = 'map') {
+  if (item.kind === 'story') startAdventure(ADVENTURES.indexOf(item.story), from);
+  else if (item.kind === 'song') startSong(item.song, from);
+  else startGame(item.game, from);
+}
 // Words met so far that Pipo can ask about ("mais" or "obrigado" can't be pointed at, so they stay out).
 const knownWords = (upTo = ADVENTURES.length) => ADVENTURES.slice(0, upTo).flatMap(taught).filter(id => level(id) > 0).map(word).filter(it => !it.idea || it.ask);
 function progressNote() {
@@ -51,10 +67,11 @@ function card(it, { size = 26, label = true, skin = '', many = null } = {}) {
 let justDone = null;
 function buildMap() {
   const world = $('#map .world'), u = Math.min(innerWidth, innerHeight) / 100, H = innerHeight;
-  const gap = 50 * u, pad = 38 * u;
-  const W = Math.max(innerWidth, pad * 2 + gap * (ADVENTURES.length - 1));
+  const pad = 38 * u;
+  let x = pad - 46 * u;
+  const pts = PATH.map((item, i) => ({ x: (x += item.kind === 'story' ? 46 * u : 33 * u), y: H * (i % 2 ? .62 : .44) }));
+  const W = Math.max(innerWidth, pts.at(-1).x + pad);
   world.style.width = `${W}px`;
-  const pts = ADVENTURES.map((a, i) => ({ x: pad + i * gap, y: H * (i % 2 ? .62 : .44) }));
   const wave = (y, amp, step) => {
     let d = `M0 ${y}`;
     for (let x = 0, k = 0; x < W + step; x += step, k++) d += ` Q${x + step / 2} ${y + (k % 2 ? amp : -amp)} ${x + step} ${y}`;
@@ -75,18 +92,21 @@ function buildMap() {
   const deco = (id, x, y, s, cls = '') => `<div class="deco ${cls}" style="left:${x}px;top:${y}px;width:${s}vmin;height:${s}vmin">${art(id)}</div>`;
   let decor = '';
   for (let x = 30 * u, k = 0; x < W; x += 75 * u, k++) decor += deco('nuvem', x, H * (k % 2 ? .2 : .14), k % 2 ? 13 : 17, 'drift');
-  ADVENTURES.forEach((a, i) => {
+  PATH.forEach((item, i) => {
+    if (item.kind !== 'story') return;
     const p = pts[i], up = i % 2 ? -1 : 1;
-    decor += deco(a.mapDecor[0], p.x - 20 * u, p.y + up * 26 * u + 6 * u, 13);
-    decor += deco(a.mapDecor[1], p.x + 21 * u, p.y + up * 22 * u + 4 * u, 11);
+    decor += deco(item.story.mapDecor[0], p.x - 20 * u, p.y + up * 26 * u + 6 * u, 13);
+    decor += deco(item.story.mapDecor[1], p.x + 21 * u, p.y + up * 22 * u + 4 * u, 11);
   });
   decor += deco('árvore', 8 * u, H * .52, 22) + deco('pinheiro', W - 10 * u, H * .55, 22);
   const next = nextUp();
-  $('#map .nodes').innerHTML = decor + ADVENTURES.map((a, i) => {
-    const cls = !isOpen(i) ? 'locked' : isDone(a) ? 'done' : 'open';
+  const KIND = { song: 'fx-nota', game: 'fx-estrela' };
+  $('#map .nodes').innerHTML = decor + PATH.map((item, i) => {
+    const cls = !itemOpen(i) ? 'locked' : itemDone(item) ? 'done' : 'open';
     const badge = cls === 'locked' ? art('ui-cadeado') : cls === 'done' ? art('ui-estrela') : '';
-    return `<button class="node ${cls}${i === next ? ' next' : ''}" data-i="${i}" style="left:${pts[i].x}px;top:${pts[i].y}px;--c:${a.colour}">
-      ${art(a.icon)}<span class="n">${i + 1}</span><span class="label">${a.title}</span>${badge ? `<span class="badge">${badge}</span>` : ''}</button>`;
+    const n = item.kind === 'story' ? `<span class="n">${ADVENTURES.indexOf(item.story) + 1}</span>` : `<span class="n kind">${art(KIND[item.kind])}</span>`;
+    return `<button class="node ${item.kind} ${cls}${i === next ? ' next' : ''}" data-i="${i}" style="left:${pts[i].x}px;top:${pts[i].y}px;--c:${item.colour}">
+      ${art(item.icon)}${n}<span class="label">${item.title}</span>${badge ? `<span class="badge">${badge}</span>` : ''}</button>`;
   }).join('');
   $('#map .nodes').querySelectorAll('.node').forEach(n => n.addEventListener('click', () => tapNode(Number(n.dataset.i), n)));
   return pts;
@@ -99,9 +119,9 @@ function placePipo(p, u) {
 function openMap({ hello = false } = {}) {
   show('map');
   const pts = buildMap(), u = Math.min(innerWidth, innerHeight) / 100;
-  const next = nextUp(), done = justDone && ADVENTURES.findIndex(a => a.id === justDone);
+  const next = nextUp(), done = justDone && PATH.findIndex(item => item.id === justDone);
   justDone = null;
-  const here = done != null && done >= 0 ? done : next ?? ADVENTURES.length - 1;
+  const here = done != null && done >= 0 ? done : next ?? PATH.length - 1;
   const pipo = $('#map .map-pipo');
   pipo.style.transition = 'none';
   placePipo(pts[here], u);
@@ -119,7 +139,7 @@ function openMap({ hello = false } = {}) {
       const node = $(`#map .node[data-i="${next}"]`);
       sfx.unlock(); act(node, 'grow', 700);
       burst(50, 50, ['fx-estrela', 'fx-brilho'], 10, { size: 6, spread: 22 });
-      say(LINES.newAdventure);
+      say(PATH[next].kind === 'story' ? LINES.newAdventure : PATH[next].title);
     }, 2300);
   } else if (next == null) {
     say(LINES.allDone);
@@ -128,11 +148,13 @@ function openMap({ hello = false } = {}) {
   }
   // Then the card for the grown-ups: today's words and ways to use them at home.
   // (Only while the map is still up: not over the next adventure if he has already started it.)
-  if (done != null && done >= 0) setTimeout(() => { if ($('#map').classList.contains('active')) showCoach(ADVENTURES[done]); }, next != null && next !== done ? 4600 : 1800);
+  if (done != null && done >= 0 && PATH[done].kind === 'story') {
+    setTimeout(() => { if ($('#map').classList.contains('active')) showCoach(PATH[done].story); }, next != null && next !== done ? 4600 : 1800);
+  }
 }
 const goMap = () => openMap();
 function tapNode(i, node) {
-  if (!isOpen(i)) {
+  if (!itemOpen(i)) {
     sfx.boing(); act(node, 'shake', 600);
     const n = nextUp();
     if (n != null) act($(`#map .node[data-i="${n}"]`), 'jump', 800);
@@ -140,8 +162,38 @@ function tapNode(i, node) {
     return;
   }
   sfx.tap(); act(node, 'squash', 400);
-  setTimeout(() => startAdventure(i), 300);
+  setTimeout(() => startItem(PATH[i]), 300);
 }
+
+// ---------- The library: every song, game, story and room, to play again ----------
+const SHELVES = [
+  { id: 'songs', icon: 'fx-nota', line: LINES.songs, items: () => PATH.filter(p => p.kind === 'song') },
+  { id: 'games', icon: 'fx-estrela', line: LINES.games, items: () => PATH.filter(p => p.kind === 'game') },
+  { id: 'stories', icon: 'mapa', line: LINES.stories, items: () => PATH.filter(p => p.kind === 'story') },
+  { id: 'rooms', icon: 'ui-brincar', line: LINES.rooms, items: () => SCENES.map(sc => ({ kind: 'room', id: sc.id, title: sc.label || sc.name, icon: sc.icon, scene: sc })) },
+];
+let shelf = 'songs';
+function openLibrary(pick_ = shelf) {
+  shelf = pick_;
+  const tabs = $('#library .tabs'), grid = $('#library .grid');
+  tabs.innerHTML = SHELVES.map(sh => `<button class="tab${sh.id === shelf ? ' on' : ''}" data-shelf="${sh.id}">${art(sh.icon)}</button>`).join('');
+  tabs.querySelectorAll('.tab').forEach(t => t.addEventListener('pointerdown', () => { sfx.tap(); openLibrary(t.dataset.shelf); say(SHELVES.find(sh => sh.id === t.dataset.shelf).line); }));
+  const items = SHELVES.find(sh => sh.id === shelf).items();
+  // Songs and rooms are always open; games and stories open along the path.
+  const open = item => item.kind === 'song' || item.kind === 'room' || itemOpen(PATH.indexOf(item));
+  grid.innerHTML = items.map((item, k) => `<button class="tile${open(item) ? '' : ' locked'}${item.kind !== 'room' && itemDone(item) ? ' done' : ''}" data-k="${k}" style="--c:${item.colour || '#8e7cf0'}">
+    ${art(item.icon)}<span class="label">${item.title}</span>${open(item) ? '' : `<span class="badge">${art('ui-cadeado')}</span>`}</button>`).join('');
+  grid.querySelectorAll('.tile').forEach(t => t.addEventListener('click', () => {
+    const item = items[Number(t.dataset.k)];
+    if (!open(item)) { sfx.boing(); act(t, 'shake', 600); say(LINES.firstThis); return; }
+    sfx.tap(); act(t, 'squash', 400);
+    setTimeout(() => (item.kind === 'room' ? openScene(item.scene.id) : startItem(item, 'library')), 300);
+  }));
+  grid.scrollTop = 0;
+  show('library');
+}
+$('#open-library').addEventListener('pointerdown', () => { sfx.tap(); openLibrary(); say(LINES.library); });
+$('#library-home').addEventListener('pointerdown', () => { sfx.tap(); goMap(); });
 document.querySelectorAll('#map .pipo').forEach(p => p.addEventListener('pointerdown', () => {
   sfx.squeak(); pipoDo('giggle', 650); say(nextUp() == null ? LINES.allDone : LINES.adventure);
 }));
@@ -861,6 +913,45 @@ const STEPS = {
     await vanish(friends);
   },
 
+  // Drag each thing (or tap it, then tap the place) to where it belongs: food in the basket, animals to the farm.
+  async sort(r, step) {
+    const bins = step.bins.map(([id, ids], k) => {
+      const b = actor(id, k ? 82 : 18, 80, 30, { idle: null });
+      b.classList.add('bin');
+      b.ids = ids;
+      popIn(b, k * 150);
+      return b;
+    });
+    const binFor = c => bins.find(b => b.ids.includes(c.word.id));
+    let cards = shuffle(step.bins.flatMap(([, ids]) => ids)).map(id => card(word(id), { size: 17 }));
+    const box = row(cards);
+    box.classList.add('sorting');
+    while (cards.length) {
+      const { card: c, bin } = await dropOn(r, cards, bins, binFor);
+      const { x, y } = centreOf(bin);
+      if (bin === binFor(c)) {
+        c.style.visibility = 'hidden';
+        fx(x, y - 6, c.word.id, [{ transform: 'scale(1)', opacity: 1 }, { transform: 'translateY(4vmin) scale(.3)', opacity: 0 }], { size: 12, ms: 500 });
+        cards = cards.filter(o => o !== c);
+        sfx.chime(PENTA[cards.length % PENTA.length]); act(bin, 'jump', 500);
+        burst(x, y - 8, ['fx-estrela', 'fx-brilho'], 6, { size: 4, spread: 12, up: true });
+        noteAnswer(c.word, true);
+        say(LINES.exclaim(c.word));
+      } else {
+        c.style.transform = '';
+        sfx.boing(); act(c, 'shake', 600);
+        binFor(c).classList.add('glow');
+        setTimeout(() => binFor(c).classList.remove('glow'), 1500);
+        say(LINES.exclaim(c.word));
+      }
+      await rest(r, 350);
+    }
+    pipoDo('dancing', 1200);
+    await speak(r, pick(PRAISE));
+    await vanish(...bins);
+    box.remove();
+  },
+
   // A friend is sad (or cross, or tired) until he gives them a hug.
   async cheer(r, step) {
     for (const [fid, feeling] of step.who) {
@@ -884,6 +975,50 @@ const STEPS = {
     }
   },
 };
+
+// Wait for a card to be dragged onto a bin, or tapped and then a bin tapped. Resolves { card, bin }.
+function dropOn(r, cards, bins, binFor) {
+  alive(r);
+  return new Promise((resolve, reject) => {
+    let picked = null, drag = null;
+    const binAt = (x, y) => bins.find(b => { const q = b.getBoundingClientRect(); return x > q.left && x < q.right && y > q.top && y < q.bottom; });
+    const down = ev => {
+      ev.preventDefault(); ev.stopPropagation();
+      const c = ev.currentTarget;
+      picked?.classList.remove('selected');
+      picked = c; c.classList.add('selected');
+      drag = { c, x: ev.clientX, y: ev.clientY, moved: false };
+      try { c.setPointerCapture(ev.pointerId); } catch { /* synthetic events */ }
+      sfx.tap();
+    };
+    const move = ev => {
+      if (!drag) return;
+      const dx = ev.clientX - drag.x, dy = ev.clientY - drag.y;
+      if (Math.hypot(dx, dy) > 8) drag.moved = true;
+      drag.c.style.transform = `translate(${dx}px, ${dy}px) scale(1.1)`;
+    };
+    const up = ev => {
+      if (!drag) return;
+      const { c, moved } = drag;
+      drag = null;
+      const bin = moved && binAt(ev.clientX, ev.clientY);
+      if (bin) finish({ card: c, bin }); else if (moved) c.style.transform = '';
+    };
+    const tapBin = ev => { if (picked) { ev.stopPropagation(); finish({ card: picked, bin: ev.currentTarget }); } };
+    cards.forEach(c => { c.addEventListener('pointerdown', down); c.addEventListener('pointermove', move); c.addEventListener('pointerup', up); c.addEventListener('pointercancel', up); });
+    bins.forEach(b => b.addEventListener('pointerdown', tapBin));
+    const tick = setInterval(() => { if (r !== run) finish(null, new Halt()); }, 300);
+    r.waiting = { els: cards, hint: null, bins, binFor, again() {}, take: c => finish({ card: c, bin: binFor(c) }), cancel: () => finish(null, new Halt()) };
+    function finish(res, err) {
+      clearInterval(tick);
+      cards.forEach(c => { c.removeEventListener('pointerdown', down); c.removeEventListener('pointermove', move); c.removeEventListener('pointerup', up); c.removeEventListener('pointercancel', up); });
+      bins.forEach(b => b.removeEventListener('pointerdown', tapBin));
+      picked?.classList.remove('selected');
+      r.waiting = null;
+      if (err) reject(err); else resolve(res);
+    }
+  });
+}
 
 // Pipo does a doing word: jumps, runs off and back, dances, falls asleep or munches.
 async function perform(r, it) {
@@ -1145,9 +1280,9 @@ function openAdventureScreen(colour, hero) {
   part('trail').innerHTML = '';
   clearStage();
 }
-function startAdventure(i) {
+function startAdventure(i, origin = 'map') {
   const a = ADVENTURES[i];
-  const r = run = { a, waiting: null };
+  const r = run = { a, from: origin, waiting: null };
   const from = Math.min(progress().at[a.id] || 0, a.stops.length);
   ears.open();
   noteDay();
@@ -1194,12 +1329,36 @@ function leaveAdventure() {
   document.querySelectorAll('#adv .pipo').forEach(p => p.classList.remove('dancing', 'sleeping', 'listening'));
   music.mode = 'calm'; music.set(music.level());
   fxLayer = null;
-  if (r && r.practice) openWords(); else openMap();
+  stopSong();
+  if (r && r.practice) openWords(); else if (r && r.from === 'library') openLibrary(); else openMap();
+}
+
+// A quick game: a couple of steps with one adventure's words, then a cheer.
+function startGame(g, from = 'map') {
+  const r = run = { game: g, from, waiting: null };
+  ears.open();
+  noteDay();
+  openAdventureScreen(g.colour, null);
+  setWorld(g.world);
+  part('trail').innerHTML = `<span class="song-title">${art(g.icon)}<span>${g.title}</span></span>`;
+  (async () => {
+    await rest(r, 400);
+    await speak(r, g.title, g.intro);
+    for (const step of g.steps) { await STEPS[step.do](r, step); alive(r); }
+    await vanish(...part('adv-center').children, ...part('adv-actors').children);
+    confetti(); sfx.yay(); pipoDo('dancing', 2000);
+    progress().done[`game:${g.id}`] = true;
+    store.save();
+    justDone = `game:${g.id}`;
+    await speak(r, LINES.did, LINES.hooray);
+    await rest(r, 900);
+    leaveAdventure();
+  })().catch(err => { if (!(err instanceof Halt)) console.error(err); });
 }
 $('#adv-home').addEventListener('pointerdown', ev => { ev.stopPropagation(); sfx.tap(); leaveAdventure(); });
 $('#adv .prize').addEventListener('pointerdown', () => part('prize').classList.remove('on'));
 magicFinger(advEl, 'button, .hud, .adv-map, .prize, .snowman, .rainbow, .friends, .goal');
 
 // Handle for automated checks.
-window.__app = { state, ADVENTURES, startAdventure, startPractice, leaveAdventure, openMap, openWords, say, missing,
+window.__app = { state, ADVENTURES, GAMES, SONGS, PATH, startAdventure, startGame, startPractice, leaveAdventure, openMap, openWords, openLibrary, say, missing,
   manifest: () => manifest, get run() { return run; }, level };

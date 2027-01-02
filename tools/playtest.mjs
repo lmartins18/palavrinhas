@@ -1,7 +1,7 @@
 // Play adventures in a headless browser, answering like a toddler would (sometimes wrong first),
 // and save screenshots along the way. Reports script errors and any sentence without a recording.
 //   python3 -m http.server 8766 &   (from the project folder)
-//   node tools/playtest.mjs out-dir [adventure-number ...] [--pt] [--slow] [--portrait]
+//   node tools/playtest.mjs out-dir [adventure-number ...] [--pt] [--slow] [--portrait] [--games]
 import fs from 'fs';
 import { pathToFileURL } from 'url';
 
@@ -55,9 +55,11 @@ for (const n of list) {
       // Tap a wrong answer now and then, like a toddler; otherwise the right one.
       await page.evaluate(wrongFirst => {
         const w = window.__app.run.waiting;
+        const tap = e => e.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }));
+        // Sorting: pick a card up, then tap where it goes (or, now and then, the wrong place).
+        if (w.binFor) { const c = w.els[0]; tap(c); tap(wrongFirst ? w.bins.find(b => b !== w.binFor(c)) : w.binFor(c)); return; }
         const wrong = w.els.filter(e => e !== w.hint);
-        const target = wrongFirst && wrong.length ? wrong[0] : (w.hint || w.els[0]);
-        target.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }));
+        tap(wrongFirst && wrong.length ? wrong[0] : (w.hint || w.els[0]));
       }, ++taps % 4 === 0);
     }
     await page.waitForTimeout(quick ? 60 : 250);
@@ -66,6 +68,24 @@ for (const n of list) {
   await page.screenshot({ path: `${out}/${String(n).padStart(2, '0')}-zz-after.png` });
   const done = await page.evaluate(id => !!window.__app.state.saved.progress.done[id], (await page.evaluate(i => window.__app.ADVENTURES[i].id, n - 1)));
   console.log(`adventure ${n}: ${done ? 'finished' : 'DID NOT FINISH'} (${taps} taps)`);
+}
+if (args.includes('--games')) {
+  for (const g of await page.evaluate(() => window.__app.GAMES.map(g => g.id))) {
+    await page.evaluate(id => window.__app.startGame(window.__app.GAMES.find(g => g.id === id)), g);
+    let taps = 0;
+    for (let t = 0; t < 3000; t++) {
+      const waiting = await page.evaluate(() => { const r = window.__app.run; return r ? !!r.waiting : null; });
+      if (waiting === null) break;
+      if (waiting) await page.evaluate(wrongFirst => {
+        const w = window.__app.run.waiting, tap = e => e.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }));
+        if (w.binFor) { const c = w.els[0]; tap(c); tap(wrongFirst ? w.bins.find(b => b !== w.binFor(c)) : w.binFor(c)); return; }
+        tap(wrongFirst ? (w.els.find(e => e !== w.hint) || w.els[0]) : (w.hint || w.els[0]));
+      }, ++taps % 4 === 0);
+      await page.waitForTimeout(quick ? 60 : 250);
+    }
+    const done = await page.evaluate(id => !!window.__app.state.saved.progress.done[`game:${id}`], g);
+    console.log(`game ${g}: ${done ? 'finished' : 'DID NOT FINISH'} (${taps} taps)`);
+  }
 }
 await page.evaluate(() => window.__app.openWords());
 await page.waitForTimeout(700);

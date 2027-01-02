@@ -19,6 +19,8 @@
   --accent: #ffb800;
 }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+/* A big cartoon glove for a pointer, so little eyes can follow it on a computer or TV. */
+*, *::before, *::after { cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='56' viewBox='0 0 56 56'%3E %3Cpath d='M17 5 C13.5 5 12 7.5 12 10 V30 L8.5 26.5 C6 24 2 25.5 3.5 29.5 L12 42 C14.5 47 19 51 26 51 H34 C42 51 47 45.5 47 37.5 V26 C47 23.5 45 22 43 22 C41.5 22 40.5 23 40 24 C40 21.5 38 20 36 20 C34 20 32.8 21.2 32.5 22.5 C32.2 20.5 30.5 19 28.5 19 C26.5 19 25 20.2 24.5 21.5 L23 10 C22.8 7 21 5 17 5 Z' fill='%23fff' stroke='%232d1b69' stroke-width='3.4' stroke-linejoin='round'/%3E %3Cpath d='M24.5 21.5 V31 M32.5 22.5 V31 M40 24 V32' stroke='%232d1b69' stroke-width='2.6' stroke-linecap='round'/%3E %3Cellipse cx='15.5' cy='11' rx='2' ry='3.5' fill='%23dfe7ff'/%3E %3Cpath d='M44 4 L45.6 8.4 L50 10 L45.6 11.6 L44 16 L42.4 11.6 L38 10 L42.4 8.4 Z' fill='%23ffd23f' stroke='%232d1b69' stroke-width='1.6' stroke-linejoin='round'/%3E %3C/svg%3E") 16 5, pointer !important; }
 html, body { margin: 0; height: 100%; overflow: hidden; }
 body {
   font-family: ui-rounded, "SF Pro Rounded", "Nunito", system-ui, sans-serif;
@@ -110,6 +112,11 @@ button { font: inherit; color: inherit; border: 0; background: none; padding: 0;
 .node.locked > .pic { filter: grayscale(1); opacity: .4; }
 .node.locked .n { background: #b3aacb; }
 .node.next { animation: nodepulse 1.3s ease-in-out infinite; }
+/* Songs and games are smaller stops between the stories, marked with a note or a star. */
+.node.song, .node.game { width: 20vmin; height: 20vmin; }
+.node.song .label, .node.game .label { font-size: 3vmin; top: calc(100% + 1.6vmin); }
+.node .n.kind { background: #fff; border: .5vmin solid var(--c); padding: .8vmin; }
+.node .n.kind .pic { width: 100%; height: 100%; }
 .node:active { scale: .94; }
 @keyframes nodepulse { 50% { scale: 1.1; box-shadow: 0 1.5vmin 0 rgba(45, 27, 105, .25), 0 0 0 2.4vmin rgba(255, 255, 255, .75); } }
 .map-pipo { position: absolute; width: 17vmin; translate: -50% -100%; z-index: 5; transition: left 1.6s ease-in-out, top 1.6s ease-in-out; }
@@ -320,7 +327,45 @@ button { font: inherit; color: inherit; border: 0; background: none; padding: 0;
 /* ---------- My words ---------- */
 #words.active { display: flex; flex-direction: column; gap: 2vmin; background: linear-gradient(160deg, #fff3c4, #ffd9e1);
   padding: max(3vmin, env(safe-area-inset-top)) max(4vmin, env(safe-area-inset-right)) 0 max(4vmin, env(safe-area-inset-left)); }
-#words header { display: flex; align-items: center; gap: 3vmin; }
+#words header, #library header { display: flex; align-items: center; gap: 3vmin; }
+/* ---------- The library ---------- */
+#library.active { display: flex; flex-direction: column; gap: 2.5vmin; background: linear-gradient(160deg, #d9f0ff, #ffe9c4);
+  padding: max(3vmin, env(safe-area-inset-top)) max(4vmin, env(safe-area-inset-right)) 0 max(4vmin, env(safe-area-inset-left)); }
+#library .tabs { display: flex; gap: 2.5vmin; flex: 1; justify-content: center; }
+#library .tab { width: 15vmin; height: 15vmin; border-radius: 4vmin; background: #fff; box-shadow: var(--shadow); padding: 2.2vmin; transition: transform .2s; }
+#library .tab.on { background: #ffe066; transform: scale(1.12); }
+#library .grid { flex: 1; overflow-y: auto; touch-action: pan-y; display: grid; grid-template-columns: repeat(auto-fill, minmax(30vmin, 1fr)); gap: 3vmin;
+  padding: 2vmin 1vmin max(4vmin, env(safe-area-inset-bottom)); align-content: start; }
+#library .tile { position: relative; display: flex; flex-direction: column; align-items: center; gap: 1vmin; padding: 2.4vmin 2vmin; border-radius: 5vmin;
+  background: #fff; border: 1vmin solid var(--c); box-shadow: var(--shadow); }
+#library .tile > .pic { width: 20vmin; height: 20vmin; }
+#library .tile .label { font-size: 3.6vmin; font-weight: 800; text-align: center; line-height: 1.1; }
+#library .tile .badge { position: absolute; right: 1.5vmin; top: 1.5vmin; width: 7vmin; height: 7vmin; }
+#library .tile.locked { background: #f1eef8; border-color: #cfc8e0; }
+#library .tile.locked > .pic { filter: grayscale(1); opacity: .45; }
+#library .tile.done::after { content: ''; position: absolute; left: 1.5vmin; top: 1.5vmin; width: 4vmin; height: 4vmin; border-radius: 50%; background: #22b55a; }
+/* ---------- Songs ---------- */
+.song-title { display: flex; align-items: center; gap: 1.4vmin; font-size: 4.2vmin; font-weight: 800; white-space: nowrap; }
+.song-title .pic { width: 6vmin; height: 6vmin; }
+.song-bar { width: 22vmin; height: 1.6vmin; border-radius: 1vmin; background: rgba(45, 27, 105, .15); overflow: hidden; }
+.song-bar i { display: block; height: 100%; width: 0; background: var(--accent); border-radius: 1vmin; }
+.adv-lyrics { position: absolute; z-index: 85; left: 50%; bottom: max(3vmin, env(safe-area-inset-bottom)); translate: -50% 0; max-width: 70vw; display: none;
+  padding: 1.4vmin 3.6vmin; border-radius: 99vmin; background: rgba(255, 255, 255, .88); box-shadow: 0 1vmin 0 rgba(45, 27, 105, .15);
+  font-size: 4.6vmin; font-weight: 800; text-align: center; color: rgba(45, 27, 105, .45); white-space: nowrap; }
+.adv-lyrics.on { display: block; }
+.adv-lyrics span { transition: color .15s; }
+.adv-lyrics span.sung { color: var(--ink); }
+.song-parts { display: flex; gap: 2.5vmin; }
+/* Friends dancing along to the song's beat. */
+#adv .actor.groove { animation: groove var(--beat, .6s) ease-in-out infinite alternate; transform-origin: 50% 100%; }
+@keyframes groove { from { transform: rotate(-6deg) translateY(0); } to { transform: rotate(6deg) translateY(-8%) scale(1.03, .97); } }
+#adv .actor.hidden { opacity: 0; scale: .4; transition: opacity .3s, scale .4s cubic-bezier(.2, 1.6, .4, 1); }
+#adv .actor.cover { z-index: 3; transition: translate .5s ease-in, opacity .5s; }
+#adv .actor.cover.open { translate: 30% -50%; opacity: 0; }
+/* Sorting: the places things go, and the picked-up card. */
+#adv .actor.bin { filter: drop-shadow(0 .8vmin 0 rgba(0, 0, 0, .15)); }
+.choices.sorting { flex-wrap: wrap; max-width: 64vw; justify-content: center; translate: 0 -8vh; }
+.card.selected { outline: 1vmin solid #5ac8fa; }
 #words h2 { margin: 0; font-size: 6.5vmin; flex: 1; }
 #words .list { flex: 1; overflow-y: auto; touch-action: pan-y; padding-bottom: max(4vmin, env(safe-area-inset-bottom)); }
 #words h3 { margin: 3.5vmin 0 2vmin; font-size: 4.6vmin; display: flex; align-items: center; gap: 1.6vmin; }
@@ -428,7 +473,7 @@ button { font: inherit; color: inherit; border: 0; background: none; padding: 0;
   </div></div>
   <h1 class="map-title">Palavrinhas</h1>
   <div class="corner">
-    <button class="roundbtn" id="open-play" data-icon="ui-brincar" aria-label="Brincar"></button>
+    <button class="roundbtn" id="open-library" data-icon="ui-biblioteca" aria-label="Biblioteca"></button>
     <button class="roundbtn" id="open-words" data-icon="ui-palavras" aria-label="As minhas palavras"></button>
     <button class="roundbtn" id="open-book" data-icon="ui-caderneta" aria-label="Caderneta"></button>
     <button class="roundbtn gate" id="gear" data-icon="ui-engrenagem" aria-label="Settings for grown-ups: hold for 2 seconds">
@@ -443,6 +488,7 @@ button { font: inherit; color: inherit; border: 0; background: none; padding: 0;
   <div class="adv-center"></div>
   <div class="adv-fx"></div>
   <div class="adv-tray"></div>
+  <div class="adv-lyrics"></div>
   <div class="adv-guide"><div class="pipo-slot"></div><div class="hero"></div><div class="bubble"></div></div>
   <div class="disco"></div>
   <div class="hud">
@@ -452,6 +498,14 @@ button { font: inherit; color: inherit; border: 0; background: none; padding: 0;
   </div>
   <div class="adv-map"><div class="paper"></div></div>
   <div class="prize"><div class="sticker"></div><h2>Ganhaste um autocolante!</h2></div>
+</section>
+
+<section class="screen" id="library">
+  <header>
+    <button class="roundbtn" id="library-home" data-icon="ui-casa" aria-label="Mapa"></button>
+    <div class="tabs"></div>
+  </header>
+  <div class="grid"></div>
 </section>
 
 <section class="screen" id="words">
@@ -528,6 +582,8 @@ button { font: inherit; color: inherit; border: 0; background: none; padding: 0;
 <script src="audio/manifest.js"></script>
 <script src="words.js"></script>
 <script src="lessons.js"></script>
+<script src="songs.js"></script>
+<script src="audio/songs/timing.js"></script>
 <script src="art.js"></script>
 <script src="art/ui.js"></script>
 <script src="art/animals.js"></script>
@@ -1284,7 +1340,7 @@ $('#party').addEventListener('pointerdown', () => { sfx.yay(); party(); });
 function show(id) {
   document.querySelectorAll('.screen').forEach(s => { if (s.id !== 'settings') s.classList.toggle('active', s.id === id); });
 }
-$('#go-home').addEventListener('pointerdown', () => { sfx.tap(); closeScene(); openPlay(); });
+$('#go-home').addEventListener('pointerdown', () => { sfx.tap(); closeScene(); openLibrary('rooms'); });
 $('#book-home').addEventListener('pointerdown', () => { sfx.tap(); goMap(); });
 $('#play-home').addEventListener('pointerdown', () => { sfx.tap(); goMap(); });
 
@@ -1306,7 +1362,6 @@ function openPlay() {
   show('home');
   say(SAY.goWhere);
 }
-$('#open-play').addEventListener('pointerdown', () => { sfx.tap(); openPlay(); });
 
 // One sticker for each adventure, then the bonus ones won in the free-play rooms.
 function openBook() {
@@ -1401,6 +1456,7 @@ fillVoiceSelect();
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => {});
 </script>
 <script src="adventure.js"></script>
+<script src="sing.js"></script>
 <script src="grownups.js"></script>
 </body>
 </html>

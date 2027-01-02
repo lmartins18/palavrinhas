@@ -146,6 +146,12 @@ const LINES = {
   needAdventure: L("Let's go on an adventure first!", 'Primeiro, vamos à aventura!'),
   yourWords: L('Your words! Tap one to hear it.', 'As tuas palavras! Toca para ouvir.'),
   yourTurn: L('Your turn! Say it!', 'Agora tu! Diz!'),
+  songSoon: L("This song isn't ready yet.", 'Esta canção ainda não está pronta.'),
+  library: L('What shall we play?', 'O que vamos fazer?'),
+  songs: 'Canções!',
+  games: 'Jogos!',
+  stories: 'Histórias!',
+  rooms: 'Brincar!',
   // Season 2
   pipoDoes: L('Tap it, and Pipo does it!', 'Toca, e o Pipo faz!'),
   youToo: L('Now you!', 'Agora tu!'),
@@ -532,6 +538,46 @@ const ADVENTURES = [
   },
 ];
 
+// ---------- Games: a quick game with each adventure's words, on Pipo's path and in the library ----------
+const GAMES = [
+  { id: 'pedras', title: 'Salta nas pedras', after: 'patinho', icon: 'pedra', world: 'river', colour: '#ffb800',
+    intro: L("Let's hop across the river!", 'Vamos saltar o rio!'),
+    steps: [{ do: 'find', skin: 'stone', words: ['vaca', 'porco', 'ovelha', 'cavalo', 'pato'], rounds: 5, choices: 2 }] },
+  { id: 'arrumar', title: 'Arruma tudo', after: 'piquenique', icon: 'cesto', world: 'orchard', colour: '#ff5a5f',
+    intro: L('Food goes in the basket, animals go to the farm!', 'A comida vai para o cesto, os animais vão para a quinta!'),
+    steps: [{ do: 'sort', bins: [['cesto', ['maçã', 'banana', 'pão', 'bolo']], ['cerca', ['vaca', 'porco', 'ovelha', 'pato']]] }] },
+  { id: 'rebentar', title: 'Rebenta os balões', after: 'cores', icon: 'balão', world: 'flowers', colour: '#0a84ff',
+    intro: L("Let's pop the balloons!", 'Vamos rebentar os balões!'),
+    steps: [{ do: 'pop', words: ['vermelho', 'amarelo', 'azul', 'verde'], rounds: 5 }] },
+  { id: 'boneco', title: 'A cara do boneco', after: 'neve', icon: 'boneco de neve', world: 'snow', colour: '#4aa8ff',
+    intro: L("Let's build a snowman!", 'Vamos fazer um boneco de neve!'),
+    steps: [{ do: 'build', words: ['olhos', 'nariz', 'boca'] }, { do: 'act', acts: ['nariz', 'palmas', 'pes'] }] },
+  { id: 'velas', title: 'Sopra as velas', after: 'festa', icon: 'bolo-velas', world: 'party', colour: '#ff5fa2',
+    intro: L("It's a party! Let's count!", 'É uma festa! Vamos contar!'),
+    steps: [{ do: 'count', word: 'balão', n: 5, y: 48 }, { do: 'count', word: 'vela', n: 5, cake: true }, { do: 'act', acts: ['sopra'] }] },
+  { id: 'viagem', title: 'Vamos viajar', after: 'avo', icon: 'comboio', world: 'station', colour: '#22b5a0',
+    intro: L("All aboard! Let's go!", 'Todos a bordo! Vamos!'),
+    steps: [{ do: 'find', words: ['carro', 'autocarro', 'comboio', 'bicicleta', 'barco', 'avião'], rounds: 4 }, { do: 'ride', word: 'comboio' }] },
+  { id: 'esconder', title: 'Às escondidas', after: 'escondidas', icon: 'arbusto', world: 'garden', colour: '#ff2d6f',
+    intro: L("Who's hiding? Let's find them!", 'Quem está escondido? Vamos procurar!'),
+    steps: [{ do: 'peek', words: ['mãe', 'pai', 'bebé'], extra: ['cão', 'gato'], cover: 'arbusto' }] },
+  { id: 'estrelas', title: 'Conta as estrelas', after: 'noite', icon: 'lua', world: 'night', colour: '#5b5bd6', calm: true,
+    intro: L("Let's count the stars!", 'Vamos contar as estrelas!'),
+    steps: [{ do: 'count', word: 'estrela', n: 5, y: 40 }, { do: 'act', acts: ['olhos'] }] },
+  { id: 'manda', title: 'Pipo manda', after: 'mexer', icon: 'corre', world: 'park', colour: '#ff7a00',
+    intro: L('You tell Pipo what to do!', 'Agora mandas tu no Pipo!'),
+    steps: [{ do: 'boss', words: ['salta', 'corre', 'dança', 'dorme', 'come'], rounds: 6 }] },
+  { id: 'bolhas', title: 'Mais bolhas!', after: 'lanche', icon: 'mais', world: 'garden', colour: '#c9772f',
+    intro: L('Pipo is blowing bubbles!', 'O Pipo vai fazer bolhas!'),
+    steps: [{ do: 'more', bubbles: true, rounds: 4 }] },
+  { id: 'abraços', title: 'Um abraço', after: 'sentir', icon: 'obrigado', world: 'forest', colour: '#ff5fa2',
+    intro: L("Let's cheer up our friends!", 'Vamos animar os amigos!'),
+    steps: [{ do: 'cheer', who: [['urso', 'triste'], ['coelho', 'zangado'], ['patinho', 'cansado']] }] },
+  { id: 'praia', title: 'Na praia', after: 'lisboa', icon: 'castelo de areia', world: 'praia', colour: '#ffcf33',
+    intro: L("We're at the beach!", 'Estamos na praia!'),
+    steps: [{ do: 'count', word: 'gaivota', n: 3, y: 40 }, { do: 'find', words: ['elétrico', 'pastel de nata', 'gaivota', 'balde', 'castelo de areia'], rounds: 3 }] },
+];
+
 // The words an adventure teaches, in order.
 const taught = a => [...new Set(a.stops.flatMap(s => s.steps.filter(st => st.do === 'meet' || st.do === 'command').flatMap(st => st.words)))];
 
@@ -572,5 +618,10 @@ function lessonPhrases() {
       }
     }
   }
+  for (const g of GAMES) {
+    add(g.title); add(g.intro);
+    for (const step of g.steps) if (step.do === 'cheer') step.who.forEach(([who, f]) => { add(LINES.feels(word(who), word(f))); add(LINES.feels(word(who), word('contente'))); });
+  }
+  if (typeof SONGS !== 'undefined') SONGS.forEach(s => add(s.title));
   return out;
 }
